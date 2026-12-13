@@ -7,13 +7,13 @@ import { GroupScreen } from "./GroupScreen";
 function goaTrip(): Groups {
   let count = 0;
   const deps = { now: () => 1000, newId: () => `id-${++count}` };
-  let outcome = createGroup([], "Goa trip", deps);
+  let change = createGroup([], "Goa trip", deps);
   for (const name of ["Asha", "Ravi", "Meera"]) {
-    if (!outcome.ok) break;
-    outcome = addMember(outcome.groups, { groupId: "id-1", name }, deps);
+    if (!change.ok) break;
+    change = addMember(change.groups, { groupId: "id-1", name }, deps);
   }
-  if (!outcome.ok) throw new Error(outcome.reason);
-  const flat = createGroup(outcome.groups, "Flat 4B", deps);
+  if (!change.ok) throw new Error(change.reason);
+  const flat = createGroup(change.groups, "Flat 4B", deps);
   if (!flat.ok) throw new Error(flat.reason);
   return flat.groups;
 }

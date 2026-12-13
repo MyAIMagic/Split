@@ -1,5 +1,6 @@
 import type { Groups } from "~/modules/groups";
 import { NameForm } from "./NameForm";
+import { Refusal } from "./Refusal";
 
 export function GroupList(props: {
   groups: Groups;
@@ -28,7 +29,7 @@ export function GroupList(props: {
         button="Create Group"
         onSubmit={props.onCreate}
       />
-      {props.refusal && <p role="alert">{props.refusal}</p>}
+      <Refusal reason={props.refusal} />
     </section>
   );
 }

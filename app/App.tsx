@@ -3,8 +3,9 @@ import {
   addMember,
   createGroup,
   type Deps,
+  findGroup,
   type Groups,
-  type Outcome,
+  type GroupsChange,
 } from "~/modules/groups";
 import { GroupList } from "./GroupList";
 import { GroupScreen } from "./GroupScreen";
@@ -17,41 +18,44 @@ export function App() {
   const [openGroupId, setOpenGroupId] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
 
-  function apply(outcome: Outcome): boolean {
-    if (!outcome.ok) {
-      setRefusal(outcome.reason);
+  function applyChange(change: GroupsChange): boolean {
+    if (!change.ok) {
+      setRefusal(change.reason);
       return false;
     }
-    setGroups(outcome.groups);
+    setGroups(change.groups);
     setRefusal(null);
     return true;
   }
 
-  function show(groupId: string | null) {
+  function openGroup(groupId: string | null) {
     setOpenGroupId(groupId);
     setRefusal(null);
   }
 
-  const openGroup = groups.find((group) => group.id === openGroupId);
+  const shownGroup =
+    openGroupId === null ? undefined : findGroup(groups, openGroupId);
 
   return (
     <main>
       <h1>Split</h1>
-      {openGroup ? (
+      {shownGroup ? (
         <GroupScreen
-          group={openGroup}
+          group={shownGroup}
           refusal={refusal}
           onAddMember={(name) =>
-            apply(addMember(groups, { groupId: openGroup.id, name }, deps))
+            applyChange(
+              addMember(groups, { groupId: shownGroup.id, name }, deps)
+            )
           }
-          onBack={() => show(null)}
+          onBack={() => openGroup(null)}
         />
       ) : (
         <GroupList
           groups={groups}
           refusal={refusal}
-          onCreate={(name) => apply(createGroup(groups, name, deps))}
-          onOpen={show}
+          onCreate={(name) => applyChange(createGroup(groups, name, deps))}
+          onOpen={openGroup}
         />
       )}
     </main>

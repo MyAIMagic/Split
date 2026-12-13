@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { addMember, createGroup, type Groups } from "../index";
+import { addMember, createGroup, findGroup, type Groups } from "../index";
 import { fixedDeps } from "./fixtures";
 
-function twoGroups(): Groups {
-  const deps = fixedDeps();
+function twoGroups(deps = fixedDeps()): Groups {
   const goa = createGroup([], "Goa trip", deps);
   if (!goa.ok) throw new Error(goa.reason);
   const flat = createGroup(goa.groups, "Flat 4B", deps);
@@ -12,8 +11,7 @@ function twoGroups(): Groups {
 }
 
 function namesIn(groups: Groups, groupId: string): string[] {
-  const group = groups.find((each) => each.id === groupId);
-  return group ? group.members.map((member) => member.name) : [];
+  return findGroup(groups, groupId)?.members.map((member) => member.name) ?? [];
 }
 
 describe("addMember", () => {
@@ -54,9 +52,9 @@ describe("addMember", () => {
   });
 
   it("treats the same name in two Groups as two separate Members", () => {
-    const deps = fixedDeps(2000);
+    const deps = fixedDeps();
     const inGoa = addMember(
-      twoGroups(),
+      twoGroups(deps),
       { groupId: "id-1", name: "Asha" },
       deps
     );
@@ -68,8 +66,9 @@ describe("addMember", () => {
     );
     if (!inFlat.ok) throw new Error(inFlat.reason);
     const [goa, flat] = inFlat.groups;
-    expect(goa?.members).toEqual([{ id: "id-1", name: "Asha" }]);
-    expect(flat?.members).toEqual([{ id: "id-2", name: "Asha" }]);
+    expect(goa?.members).toEqual([{ id: "id-3", name: "Asha" }]);
+    expect(flat?.members).toEqual([{ id: "id-4", name: "Asha" }]);
+    expect(goa?.members[0]?.id).not.toBe(flat?.members[0]?.id);
   });
 
   it("trims spaces around the name", () => {

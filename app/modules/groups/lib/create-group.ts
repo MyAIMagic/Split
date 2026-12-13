@@ -1,8 +1,13 @@
-import type { Deps, Groups, Outcome } from "./types";
+import { trimName } from "./name";
+import type { Deps, Groups, GroupsChange } from "./types";
 
-export function createGroup(groups: Groups, name: string, deps: Deps): Outcome {
-  const trimmed = name.trim();
-  if (trimmed === "") return { ok: false, reason: "A Group needs a name." };
+export function createGroup(
+  groups: Groups,
+  name: string,
+  deps: Deps
+): GroupsChange {
+  const trimmed = trimName(name);
+  if (trimmed === null) return { ok: false, reason: "A Group needs a name." };
   return {
     ok: true,
     groups: [

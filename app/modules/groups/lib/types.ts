@@ -16,5 +16,5 @@ export type Groups = readonly Group[];
 export type Deps = { now: () => number; newId: () => string };
 
 /** The new Groups, or a refusal with a reason the UI can show. */
-export type Outcome =
+export type GroupsChange =
   { ok: true; groups: Groups } | { ok: false; reason: string };

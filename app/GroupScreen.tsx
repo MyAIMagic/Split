@@ -1,5 +1,6 @@
 import type { Group } from "~/modules/groups";
 import { NameForm } from "./NameForm";
+import { Refusal } from "./Refusal";
 
 export function GroupScreen(props: {
   group: Group;
@@ -28,7 +29,7 @@ export function GroupScreen(props: {
         button="Add Member"
         onSubmit={props.onAddMember}
       />
-      {props.refusal && <p role="alert">{props.refusal}</p>}
+      <Refusal reason={props.refusal} />
     </section>
   );
 }
