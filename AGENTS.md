@@ -41,3 +41,9 @@ The pre-commit hook refuses any file over 5000 tokens, including one you only to
 
 - `docs/agents/merge-policy.md`: which changes need a careful human review,
   and when auto-merge is allowed.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues (gh CLI). See `docs/agents/issue-tracker.md`.
