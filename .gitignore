@@ -1,0 +1,27 @@
+.DS_Store
+.env
+/node_modules/
+
+# Vite
+/dist/
+
+.pnpm-store
+.claude/settings.local.json
+.claude/worktrees/
+
+# JetBrains
+/.idea/
+
+# VS Code
+.vscode/
+
+# Screenshots and DOM readouts from the browser loop. Each run overwrites
+# them, and they are local to one machine.
+/screenshots/
+
+# Stryker work files and reports. This includes the result cache of
+# incremental mode (reports/stryker-incremental.json). Each file is local to
+# one machine. Do not share these files, and do not commit them.
+.stryker-tmp/
+reports/
+stryker.log
