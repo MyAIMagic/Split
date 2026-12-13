@@ -6,4 +6,8 @@ describe("App", () => {
   it("shows the app name", () => {
     expect(renderToString(<App />)).toContain("Split");
   });
+
+  it("starts on the Group list", () => {
+    expect(renderToString(<App />)).toContain("No Groups yet");
+  });
 });
