@@ -8,7 +8,7 @@ cannot be tested at a fixed moment or with a known ID.
 
 ```ts
 // Bad
-export function addExpense(group: Group, amount: Cents): Group {
+export function addExpense(group: Group, amount: Paise): Group {
   return {
     ...group,
     expenses: [
@@ -21,7 +21,7 @@ export function addExpense(group: Group, amount: Cents): Group {
 // Good
 export function addExpense(
   group: Group,
-  amount: Cents,
+  amount: Paise,
   deps: { now: () => number; newId: () => string }
 ): Group {
   return {
@@ -42,10 +42,10 @@ reader.
 
 ```ts
 // Bad
-type Charge = { payer: string; total: number };
+type Charge = { paidBy: string; total: number };
 
 // Good
-type Expense = { paidBy: string; amount: Cents };
+type Expense = { payer: string; amount: Paise };
 ```
 
 Enforced by: the review agent.
