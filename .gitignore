@@ -25,3 +25,6 @@
 .stryker-tmp/
 reports/
 stryker.log
+
+# Screenshots and DOM readouts from agent-browser. Never commit them.
+.scratch/
