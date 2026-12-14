@@ -1,3 +1,63 @@
+import { useState } from "react";
+import {
+  addMember,
+  createGroup,
+  type Deps,
+  findGroup,
+  type Groups,
+  type GroupsChange,
+} from "~/modules/groups";
+import { GroupList } from "./GroupList";
+import { GroupScreen } from "./GroupScreen";
+
+/** The real clock and ID maker. Only the app shell reads them. */
+const deps: Deps = { now: () => Date.now(), newId: () => crypto.randomUUID() };
+
 export function App() {
-  return <h1>Split</h1>;
+  const [groups, setGroups] = useState<Groups>([]);
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<string | null>(null);
+
+  function applyChange(change: GroupsChange): boolean {
+    if (!change.ok) {
+      setRefusal(change.reason);
+      return false;
+    }
+    setGroups(change.groups);
+    setRefusal(null);
+    return true;
+  }
+
+  function openGroup(groupId: string | null) {
+    setOpenGroupId(groupId);
+    setRefusal(null);
+  }
+
+  const shownGroup =
+    openGroupId === null ? undefined : findGroup(groups, openGroupId);
+
+  return (
+    <main>
+      <h1>Split</h1>
+      {shownGroup ? (
+        <GroupScreen
+          group={shownGroup}
+          refusal={refusal}
+          onAddMember={(name) =>
+            applyChange(
+              addMember(groups, { groupId: shownGroup.id, name }, deps)
+            )
+          }
+          onBack={() => openGroup(null)}
+        />
+      ) : (
+        <GroupList
+          groups={groups}
+          refusal={refusal}
+          onCreate={(name) => applyChange(createGroup(groups, name, deps))}
+          onOpen={openGroup}
+        />
+      )}
+    </main>
+  );
 }
