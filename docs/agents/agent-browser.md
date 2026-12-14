@@ -1,0 +1,85 @@
+# Giving the agent a browser
+
+This is how you drive a page in the app, and ask it questions.
+
+It uses [agent-browser](https://github.com/vercel-labs/agent-browser), a CLI
+built for exactly this — one command per action, an answer on stdout.
+
+## Once, per machine
+
+```bash
+npm install -g agent-browser
+agent-browser install
+```
+
+## Asking your own question
+
+Start the app with `npm run dev` first. The examples below use
+`http://localhost:5173`, the dev server's default address — if `npm run dev`
+printed a different one, use that. Wait for it with
+`until curl -s localhost:5173 >/dev/null; do sleep 1; done` rather than a
+fixed sleep.
+
+A screenshot is pixels. To verify a fix you need a yes or a no, so read the
+DOM:
+
+```bash
+agent-browser open http://localhost:5173/
+
+# What does the page say?
+agent-browser get text h1
+
+# Is the heading there?
+agent-browser is visible h1
+
+# Did anything break?
+agent-browser errors
+agent-browser console
+```
+
+The commands worth knowing: `open`, `click`, `fill`,
+`find <role|text|label|placeholder> …`, `wait`, `get text|html|attr|count|url`,
+`is visible|enabled|checked`, `eval`, `snapshot` (the accessibility tree, with
+refs), `screenshot`, `console`, `errors`, `close`. `agent-browser --help` has
+the rest.
+
+**Ask the page, do not ask the person.** A change you have not looked at is a
+change you are reporting on trust.
+
+Screenshots are PR evidence: a before and an after for a change that shows in
+the UI. Save them under `.scratch/` (for example
+`agent-browser screenshot ./.scratch/after.png`). `.scratch/` is git-ignored:
+never commit a screenshot.
+
+## No sign-in, no seed data
+
+Split is frontend only: there is no server, no login and no seed data. Every
+page opens without a user. Whatever data the app holds lives in the browser,
+so a fresh browser starts empty. To test with data, create it through the UI
+in the same session before you ask your question.
+
+## Gotchas
+
+**Vite re-optimizes on the first load.** On a fresh checkout, the first page
+load discovers dependencies Vite has not pre-bundled, and pushes a full-page
+reload a moment after the response has finished. Absorb it once against a
+throwaway load before the real loop; otherwise it lands mid-interaction and
+every click after it hits a page that is already navigating away.
+
+**A bare `.scratch/…` path is read as a selector.** `screenshot` takes
+`[selector] [path]`, so `agent-browser screenshot .scratch/after.png` treats
+`.scratch` as a CSS class, ignores the path, and saves to
+`~/.agent-browser/tmp/screenshots/` instead. Start the path with `./` or give
+an absolute path: `agent-browser screenshot ./.scratch/after.png`.
+
+**Global install needs write access to npm's prefix.** If `npm prefix -g` is
+`/usr/local`, `npm install -g agent-browser` fails with `EACCES` unless it runs
+with `sudo`. `agent-browser install` (the Chrome download, about 190 MB) does
+not need `sudo`: it goes to `~/.agent-browser/browsers/`.
+
+**Start the dev server with `--strictPort`.** `npm run dev -- --strictPort`
+fails if 5173 is taken, instead of quietly moving to 5174 while your commands
+still open 5173.
+
+**Close the browser when you are done.** `agent-browser close` stops the
+browser it launched; it keeps running between commands otherwise.

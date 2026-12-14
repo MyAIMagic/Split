@@ -42,6 +42,14 @@ The pre-commit hook refuses any file over 5000 tokens, including one you only to
 - `docs/agents/merge-policy.md`: which changes need a careful human review,
   and when auto-merge is allowed.
 
+### About agent-browser
+
+agent-browser lets you drive a real browser through the app from the
+terminal: open a page, click, and read the DOM back. Use it to check a change
+that `typecheck` and `test` cannot see, and to answer a question about the
+page yourself rather than asking the person you are working for. See
+`docs/agents/agent-browser.md`.
+
 ## Agent skills
 
 ### Issue tracker
