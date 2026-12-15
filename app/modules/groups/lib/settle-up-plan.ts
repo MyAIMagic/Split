@@ -15,11 +15,11 @@ export type SuggestedSettlement = {
  * Member is Settled. See docs/adr/0007.
  */
 export function settleUpPlan(group: Group): SuggestedSettlement[] {
-  const left = balancesOf(group);
-  const [first] = left;
+  const remaining = balancesOf(group);
+  const [first] = remaining;
   if (first === undefined) return [];
   const most = (isMore: (a: Paise, b: Paise) => boolean) =>
-    left.reduce(
+    remaining.reduce(
       (best, each) => (isMore(each.amount, best.amount) ? each : best),
       first
     );
