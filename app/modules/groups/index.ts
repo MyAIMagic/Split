@@ -3,7 +3,7 @@ export { addMember, type NewMember } from "./lib/add-member";
 export { balancesOf, describeBalance } from "./lib/balances";
 export { createGroup } from "./lib/create-group";
 export { expensesNewestFirst, spendingTotal } from "./lib/expense-list";
-export { findGroup } from "./lib/find-group";
+export { findGroup, memberName } from "./lib/find-group";
 export {
   describeSettlement,
   type SuggestedSettlement,

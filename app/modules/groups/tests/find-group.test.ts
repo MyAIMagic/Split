@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGroup, findGroup } from "../index";
-import { fixedDeps } from "./fixtures";
+import { createGroup, findGroup, memberName } from "../index";
+import { ASHA, fixedDeps, goaTrip, groupIn, KIRAN, MEERA } from "./fixtures";
 
 describe("findGroup", () => {
   const deps = fixedDeps();
@@ -17,5 +17,18 @@ describe("findGroup", () => {
 
   it("finds nothing for an id no Group has", () => {
     expect(findGroup(groups, "id-9")).toBeUndefined();
+  });
+});
+
+describe("memberName", () => {
+  const goa = groupIn(goaTrip());
+
+  it("names the Member with that id", () => {
+    expect(memberName(goa, ASHA)).toBe("Asha");
+    expect(memberName(goa, MEERA)).toBe("Meera");
+  });
+
+  it("is empty for an id no Member of the Group has", () => {
+    expect(memberName(goa, KIRAN)).toBe("");
   });
 });

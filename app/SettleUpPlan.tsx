@@ -1,10 +1,12 @@
-import { describeSettlement, type Group, settleUpPlan } from "~/modules/groups";
+import {
+  describeSettlement,
+  type Group,
+  memberName,
+  settleUpPlan,
+} from "~/modules/groups";
 
 /** The suggested Settlements that would leave every Member Settled. */
 export function SettleUpPlan(props: { group: Group }) {
-  const names = new Map(
-    props.group.members.map((member) => [member.id, member.name])
-  );
   const plan = settleUpPlan(props.group);
   return (
     <>
@@ -16,8 +18,8 @@ export function SettleUpPlan(props: { group: Group }) {
           {plan.map((settlement) => (
             <li key={`${settlement.fromMemberId}-${settlement.toMemberId}`}>
               {describeSettlement(
-                names.get(settlement.fromMemberId) ?? "",
-                names.get(settlement.toMemberId) ?? "",
+                memberName(props.group, settlement.fromMemberId),
+                memberName(props.group, settlement.toMemberId),
                 settlement.amount
               )}
             </li>
