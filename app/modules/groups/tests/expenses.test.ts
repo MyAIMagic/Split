@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { addExpense, type Groups, type NewExpense, sharesOf } from "../index";
-
-/** What a test changes in an Equal Expense. */
-type Change = Partial<Extract<NewExpense, { memberIds: unknown }>>;
 import {
   ASHA,
   fixedDeps,
@@ -12,6 +9,9 @@ import {
   MEERA,
   RAVI,
 } from "./fixtures";
+
+/** What a test changes in an Equal Expense. */
+type Change = Partial<Extract<NewExpense, { memberIds: unknown }>>;
 
 const dinner: Change & NewExpense = {
   groupId: "id-1",
