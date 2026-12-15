@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { addExpense, type Groups, type NewExpense, sharesOf } from "../index";
+
+/** What a test changes in an Equal Expense. */
+type Change = Partial<Extract<NewExpense, { memberIds: unknown }>>;
 import {
   ASHA,
   fixedDeps,
@@ -10,7 +13,7 @@ import {
   RAVI,
 } from "./fixtures";
 
-const dinner: NewExpense = {
+const dinner: Change & NewExpense = {
   groupId: "id-1",
   description: "Dinner",
   amount: "₹100",
@@ -18,19 +21,19 @@ const dinner: NewExpense = {
   memberIds: [ASHA, RAVI, MEERA],
 };
 
-function added(groups: Groups, expense: Partial<NewExpense> = {}) {
+function added(groups: Groups, expense: Change = {}) {
   const change = addExpense(groups, { ...dinner, ...expense }, fixedDeps(5000));
   if (!change.ok) throw new Error(change.reason);
   return change.groups;
 }
 
-function onlyExpense(expense: Partial<NewExpense> = {}) {
+function onlyExpense(expense: Change = {}) {
   const [saved] = groupIn(added(goaTrip(), expense)).expenses;
   if (!saved) throw new Error("no Expense");
   return saved;
 }
 
-function shareAmounts(expense: Partial<NewExpense>): number[] {
+function shareAmounts(expense: Change): number[] {
   return sharesOf(onlyExpense(expense)).map((share) => share.amount);
 }
 

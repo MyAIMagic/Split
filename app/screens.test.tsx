@@ -7,6 +7,7 @@ import {
   type Group,
   type Groups,
 } from "~/modules/groups";
+import { ExpenseForm } from "./ExpenseForm";
 import { GroupList } from "./GroupList";
 import { GroupScreen } from "./GroupScreen";
 
@@ -161,5 +162,56 @@ describe("GroupScreen with Expenses", () => {
     expect(html).toContain(
       "Every Member is settled, so the Settle-up Plan is empty."
     );
+  });
+
+  it("lists an Exact Expense and counts its Shares in the Balances", () => {
+    const [goa] = goaTrip();
+    if (!goa) throw new Error("no Group");
+    const [asha, ravi] = goa.members;
+    if (!asha || !ravi) throw new Error("no Members");
+    const lunch = addExpense(
+      goaTrip(),
+      {
+        groupId: goa.id,
+        description: "Lunch",
+        amount: "₹300",
+        payerId: asha.id,
+        kind: "exact",
+        shares: [{ memberId: ravi.id, amount: "300" }],
+      },
+      { now: () => 1000, newId: () => "expense-0" }
+    );
+    if (!lunch.ok) throw new Error(lunch.reason);
+    const html = render(lunch.groups[0] as Group);
+    expect(html).toContain("Lunch: ₹300.00, Payer Asha, Split Method Exact");
+    expect(html).toContain("Asha is owed ₹300.00");
+    expect(html).toContain("Ravi owes ₹300.00");
+    expect(html).toContain("Ravi pays Asha ₹300.00");
+  });
+
+  it("offers the Equal and Exact Split Methods, Equal first", () => {
+    const [goa] = goaTrip();
+    if (!goa) throw new Error("no Group");
+    const html = render(goa);
+    expect(html).toMatch(
+      /type="radio" name="split-method" checked=""\/> Equal/
+    );
+    expect(html).toContain("Exact");
+  });
+});
+
+describe("ExpenseForm with the Exact Split Method", () => {
+  it("has a Share for each Member and shows the unassigned Amount", () => {
+    const [goa] = goaTrip();
+    if (!goa) throw new Error("no Group");
+    const html = renderToString(
+      <ExpenseForm members={goa.members} onSubmit={noop} kind="exact" />
+    ).replaceAll("<!-- -->", "");
+    expect(html).toContain("Exact Shares (₹), blank for no Share");
+    expect(html).not.toContain('type="checkbox"');
+    for (const name of ["Asha", "Ravi", "Meera"]) {
+      expect(html).toContain(`${name} <input`);
+    }
+    expect(html).toContain("Enter the Amount to see how much is unassigned.");
   });
 });

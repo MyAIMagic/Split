@@ -14,6 +14,8 @@ const group: Path = ["groups", 0];
 const member = [...group, "members", 0];
 const expense = [...group, "expenses", 0];
 const splitMethod = [...expense, "splitMethod"];
+const exactSplitMethod = [...group, "expenses", 1, "splitMethod"];
+const exactShare = [...exactSplitMethod, "shares", 0];
 
 const refusedAsUnreadable = { ok: false, reason: UNREADABLE };
 
@@ -32,9 +34,12 @@ describe("saveGroups", () => {
 });
 
 describe("loadGroups", () => {
-  it("gives back the same Groups, Members and Equal Expenses", () => {
+  it("gives back the same Groups, Members, Equal and Exact Expenses", () => {
     const groups = goaTrip();
-    expect(groups[0]?.expenses).toHaveLength(1);
+    expect(groups[0]?.expenses.map((each) => each.splitMethod.kind)).toEqual([
+      "equal",
+      "exact",
+    ]);
     expect(loadGroups(saveGroups(groups))).toEqual({ ok: true, groups });
   });
 
@@ -48,7 +53,14 @@ describe("loadGroups", () => {
 
   it("keeps only the fields a Group has", () => {
     const saved = savedGoaTrip();
-    for (const path of [group, member, expense, splitMethod]) {
+    for (const path of [
+      group,
+      member,
+      expense,
+      splitMethod,
+      exactSplitMethod,
+      exactShare,
+    ]) {
       setAt(saved, [...path, "extra"], "x");
     }
     expect(loadObject(saved)).toEqual({ ok: true, groups: goaTrip() });
@@ -116,6 +128,14 @@ describe("loadGroups", () => {
     ["an unknown Split Method", [...splitMethod, "kind"], "shares"],
     ["Equal with no chosen Members", [...splitMethod, "memberIds"], undefined],
     ["Equal with a number Member id", [...splitMethod, "memberIds", 0], 2],
+    ["Exact with no Shares", [...exactSplitMethod, "shares"], undefined],
+    ["Exact with Shares not a list", [...exactSplitMethod, "shares"], {}],
+    ["an Exact Share that is null", exactShare, null],
+    ["an Exact Share with no memberId", [...exactShare, "memberId"], undefined],
+    ["an Exact Share with a number memberId", [...exactShare, "memberId"], 2],
+    ["an Exact Share in rupees", [...exactShare, "amount"], 300.25],
+    ["an Exact Share of zero", [...exactShare, "amount"], 0],
+    ["an Exact Share with no Amount", [...exactShare, "amount"], undefined],
   ];
 
   it.each(damaged)("refuses %s as unreadable", (_, path, value) => {
