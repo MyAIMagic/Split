@@ -59,15 +59,15 @@ export function ExactShares(props: {
   return (
     <fieldset>
       <legend>Exact Shares (₹), blank for no Share</legend>
-      {typed.map((share, index) => (
-        <label key={share.memberId}>
-          {props.members[index]?.name}{" "}
+      {props.members.map((member) => (
+        <label key={member.id}>
+          {member.name}{" "}
           <input
-            value={share.amount}
+            value={props.shares[member.id] ?? ""}
             onChange={(event) =>
               props.onChange({
                 ...props.shares,
-                [share.memberId]: event.target.value,
+                [member.id]: event.target.value,
               })
             }
           />{" "}
