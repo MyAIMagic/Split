@@ -132,6 +132,16 @@ describe("GroupScreen with Expenses", () => {
     expect(html).toContain("Meera owes ₹500.00");
   });
 
+  it("shows the Settle-up Plan in words", () => {
+    const [goa] = withDinner();
+    if (!goa) throw new Error("no Group");
+    const html = render(goa);
+    expect(html).toContain("Settle-up Plan");
+    expect(html).toContain("Meera pays Asha ₹500.00");
+    expect(html).toContain("Ravi pays Asha ₹100.00");
+    expect(html).not.toContain("the Settle-up Plan is empty");
+  });
+
   it("lists the Expenses newest first with the spending total", () => {
     const [goa] = withDinner();
     if (!goa) throw new Error("no Group");
@@ -148,5 +158,8 @@ describe("GroupScreen with Expenses", () => {
     expect(html.match(/type="checkbox" checked=""/g)).toHaveLength(3);
     expect(html).toContain("Meera is settled");
     expect(html).toContain("No Expenses yet.");
+    expect(html).toContain(
+      "Every Member is settled, so the Settle-up Plan is empty."
+    );
   });
 });

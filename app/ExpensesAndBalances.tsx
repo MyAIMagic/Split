@@ -4,6 +4,7 @@ import {
   expensesNewestFirst,
   formatAmount,
   type Group,
+  memberName,
   spendingTotal,
 } from "~/modules/groups";
 
@@ -11,9 +12,6 @@ const SPLIT_METHOD_NAMES = { equal: "Equal" } as const;
 
 /** The Group's Expenses newest first, its spending total and its Balances. */
 export function ExpensesAndBalances(props: { group: Group }) {
-  const names = new Map(
-    props.group.members.map((member) => [member.id, member.name])
-  );
   const expenses = expensesNewestFirst(props.group);
   return (
     <>
@@ -25,7 +23,7 @@ export function ExpensesAndBalances(props: { group: Group }) {
           {expenses.map((expense) => (
             <li key={expense.id}>
               {expense.description}: {formatAmount(expense.amount)}, Payer{" "}
-              {names.get(expense.payerId)}, Split Method{" "}
+              {memberName(props.group, expense.payerId)}, Split Method{" "}
               {SPLIT_METHOD_NAMES[expense.splitMethod.kind]}
             </li>
           ))}
@@ -36,7 +34,10 @@ export function ExpensesAndBalances(props: { group: Group }) {
       <ul>
         {balancesOf(props.group).map((balance) => (
           <li key={balance.memberId}>
-            {describeBalance(names.get(balance.memberId) ?? "", balance.amount)}
+            {describeBalance(
+              memberName(props.group, balance.memberId),
+              balance.amount
+            )}
           </li>
         ))}
       </ul>

@@ -3,6 +3,7 @@ import { ExpenseForm } from "./ExpenseForm";
 import { ExpensesAndBalances } from "./ExpensesAndBalances";
 import { NameForm } from "./NameForm";
 import { Refusal } from "./Refusal";
+import { SettleUpPlan } from "./SettleUpPlan";
 
 export function GroupScreen(props: {
   group: Group;
@@ -35,6 +36,7 @@ export function GroupScreen(props: {
       {props.group.members.length > 0 && (
         <>
           <ExpensesAndBalances group={props.group} />
+          <SettleUpPlan group={props.group} />
           <ExpenseForm
             members={props.group.members}
             onSubmit={props.onAddExpense}
