@@ -42,6 +42,11 @@ export function parseAmount(typed: string): ParsedAmount {
 
 /** Show paise as rupees with Indian digit grouping: 12500050 → ₹1,25,000.50. */
 export function formatAmount(amount: Paise): string {
+  if (!Number.isSafeInteger(amount)) {
+    throw new RangeError(
+      `An Amount is a whole number of paise, not ${amount}.`
+    );
+  }
   const digits = String(Math.abs(amount)).padStart(3, "0");
   const sign = amount < 0 ? "-" : "";
   return `${sign}₹${groupIndian(digits.slice(0, -2))}.${digits.slice(-2)}`;

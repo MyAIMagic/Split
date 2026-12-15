@@ -98,6 +98,21 @@ describe("formatAmount", () => {
     expect(formatAmount(amount)).toBe(shown);
   });
 
+  it.each([1.5, 0.1, -0.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53])(
+    "refuses to show %d: not a whole number of paise it can count exactly",
+    (amount) => {
+      expect(() => formatAmount(amount)).toThrow(
+        "An Amount is a whole number of paise"
+      );
+    }
+  );
+
+  it("shows the largest Amount it can count exactly", () => {
+    expect(formatAmount(Number.MAX_SAFE_INTEGER)).toBe(
+      "₹9,00,71,99,25,47,409.91"
+    );
+  });
+
   it("reads back what it shows", () => {
     for (const amount of [1, 99, 100, 125050, 12500050, 1000000000]) {
       expect(parseAmount(formatAmount(amount))).toEqual({ ok: true, amount });
