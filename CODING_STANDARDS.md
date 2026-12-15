@@ -4,7 +4,8 @@
 
 Code in `app/modules/` does not read the clock or make IDs itself. The caller
 passes them in. A function that calls `Date.now()` or `crypto.randomUUID()`
-cannot be tested at a fixed moment or with a known ID.
+cannot be tested at a fixed moment or with a known ID. The same goes for
+`new Date(…)` and `Math.random()`.
 
 ```ts
 // Bad
@@ -31,7 +32,8 @@ export function addExpense(
 }
 ```
 
-Enforced by: the review agent.
+Enforced by: `npm run lint:semgrep` (rule `module-reads-clock-or-makes-ids`
+in `.semgrep/pure-modules.yml`, which skips `tests/`) and the review agent.
 
 ## Use the glossary's words
 

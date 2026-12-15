@@ -1,8 +1,7 @@
 // @ts-check
 //
 // Stryker configuration. `scripts/mutate-diff.ts` starts every run and
-// supplies the file list. See the "Verification checks" section of AGENTS.md
-// for what the command does and how to read the result.
+// supplies the file list.
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 const config = {
   packageManager: "npm",
@@ -22,6 +21,10 @@ const config = {
   // "json" writes the report to `reports/mutation/mutation.json`. This is the
   // same data as the HTML report, but an agent or `jq` can read it directly.
   reporters: ["clear-text", "progress", "html", "json"],
+  // `scripts/mutate-diff.ts` mutates only the lines you changed, so every
+  // mutant is yours to kill. A survivor fails the run (exit code 1); without
+  // `break`, Stryker exits 0 whatever the score.
+  thresholds: { high: 100, low: 100, break: 100 },
   // "perTest" and "all" both depend on the same `related` search as above,
   // which does not work here. "off" starts the full suite for each mutant.
   // Each mutant costs more, but the result is reliable. The file list keeps

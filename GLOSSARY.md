@@ -16,9 +16,9 @@ stands alone: nothing in it depends on another **Group**.
 _Avoid_: Trip, circle, party
 
 **Member**:
-One person in a **Group**. A **Member** belongs to exactly one **Group**; the
-same person in two **Groups** is two **Members**. A **Member** can be removed
-only while no **Expense**, **Share** or **Settlement** mentions them.
+One person in a **Group**; the same person in two **Groups** is two
+**Members**. A **Member** can be removed only while no **Expense**, **Share** or
+**Settlement** mentions them.
 _Avoid_: Friend, participant, user, person
 
 **Expense**:
@@ -57,9 +57,8 @@ _Avoid_: Ratio, proportion
 
 **Balance**:
 What one **Member** has paid minus what they owe in a **Group**, counting
-**Settlements** they made and received. A positive
-**Balance** means the **Member** is owed; a negative one means they owe. The
-**Balances** of a **Group** always add up to zero.
+**Settlements** they made and received. The **Balances** of a **Group** always
+add up to zero.
 _Avoid_: Net, total, debt, credit
 
 **Owes**:
@@ -80,7 +79,7 @@ A recorded payment of an **Amount** from one **Member** to another in the same
 _Avoid_: Payment, repayment, transfer
 
 **Settle-up Plan**:
-A short list of suggested **Settlements** that would leave every **Member**
-of a **Group** **Settled**. It is always worked out from the current
-**Balances**. It is short, not guaranteed to be the shortest possible.
+A short list of suggested **Settlements**, always worked out from the current
+**Balances**, that would leave every **Member** of a **Group** **Settled**. It
+is short, not guaranteed to be the shortest possible.
 _Avoid_: Suggestions, simplify debts, optimal plan, fewest payments
