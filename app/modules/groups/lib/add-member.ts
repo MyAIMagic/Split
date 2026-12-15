@@ -1,4 +1,4 @@
-import { findGroup } from "./find-group";
+import { changeGroup, findGroup } from "./find-group";
 import { trimText } from "./text";
 import type { Deps, Groups, GroupsChange } from "./types";
 
@@ -17,13 +17,9 @@ export function addMember(
   }
   return {
     ok: true,
-    groups: groups.map((group) =>
-      group.id === groupId
-        ? {
-            ...group,
-            members: [...group.members, { id: deps.newId(), name: trimmed }],
-          }
-        : group
-    ),
+    groups: changeGroup(groups, groupId, (group) => ({
+      ...group,
+      members: [...group.members, { id: deps.newId(), name: trimmed }],
+    })),
   };
 }

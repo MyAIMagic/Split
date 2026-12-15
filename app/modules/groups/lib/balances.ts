@@ -4,7 +4,8 @@ import type { Balance, Group } from "./types";
 
 /**
  * Every Member's Balance, in Member order: what they paid as Payer minus
- * their Shares. The Balances of a Group add up to zero.
+ * their Shares, plus the Settlements they paid, minus the Settlements they
+ * received (ADR 0004). The Balances of a Group add up to zero.
  */
 export function balancesOf(group: Group): Balance[] {
   const balances = new Map<string, Paise>();
@@ -15,6 +16,10 @@ export function balancesOf(group: Group): Balance[] {
     for (const share of sharesOf(expense)) {
       change(share.memberId, -share.amount);
     }
+  }
+  for (const settlement of group.settlements) {
+    change(settlement.fromMemberId, settlement.amount);
+    change(settlement.toMemberId, -settlement.amount);
   }
   return group.members.map((member) => ({
     memberId: member.id,

@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import type { ExpenseEntry, Member } from "~/modules/groups";
-import { PayerField, TextField } from "./ExpenseFields";
+import { MemberField, TextField } from "./FormFields";
 import { useSplitMethod } from "./SplitMethodFields";
 
 /**
@@ -43,9 +43,10 @@ export function ExpenseForm(props: {
           onChange={setDescription}
         />{" "}
         <TextField label="Amount (₹)" value={amount} onChange={setAmount} />{" "}
-        <PayerField
+        <MemberField
+          label="Payer"
           members={props.members}
-          payerId={payer}
+          memberId={payer}
           onChange={setPayerId}
         />
       </p>

@@ -5,6 +5,7 @@ import {
   type TypedShare,
   unassignedOf,
 } from "./exact-shares";
+import { memberIdsOf } from "./find-group";
 import { trimText } from "./text";
 import type { Expense, Group, Refusal, SplitMethod } from "./types";
 
@@ -41,7 +42,7 @@ export function parseExpense(
   }
   const parsed = parseAmount(entry.amount);
   if (!parsed.ok) return parsed;
-  if (!group.members.some((member) => member.id === entry.payerId)) {
+  if (!memberIdsOf(group).has(entry.payerId)) {
     return { ok: false, reason: "The Payer must be a Member of the Group." };
   }
   const splitMethod =
@@ -88,15 +89,12 @@ function equalSplit(
   group: Group,
   chosen: readonly string[]
 ): SplitMethod | Refusal {
+  const inGroup = memberIdsOf(group);
   const memberIds = [...new Set(chosen)];
   if (memberIds.length === 0) {
     return { ok: false, reason: "Choose at least one Member to share it." };
   }
-  if (
-    !memberIds.every((memberId) =>
-      group.members.some((member) => member.id === memberId)
-    )
-  ) {
+  if (!memberIds.every((memberId) => inGroup.has(memberId))) {
     return {
       ok: false,
       reason: "Every chosen Member must be a Member of the Group.",

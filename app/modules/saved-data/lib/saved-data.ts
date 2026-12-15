@@ -1,5 +1,6 @@
 import type { Groups } from "~/modules/groups";
 import { groupsIn, versionIn } from "./shape";
+import { addSettlements } from "./upgrades";
 
 /**
  * One step that upgrades saved data from one version to the next. Step 1
@@ -8,8 +9,8 @@ import { groupsIn, versionIn } from "./shape";
  */
 export type Upgrade = (older: Record<string, unknown>) => unknown;
 
-/** The upgrade steps, oldest first. Version 1 is the first: none yet. */
-export const UPGRADES: readonly Upgrade[] = [];
+/** The upgrade steps, oldest first: step 1 upgrades version 1 to 2. */
+export const UPGRADES: readonly Upgrade[] = [addSettlements];
 
 /** The Groups, an empty start, or a refusal with a reason the UI can show. */
 export type Loaded =

@@ -1,16 +1,16 @@
 import { useState } from "react";
-import type { ExpenseEntry, Group } from "~/modules/groups";
+import type { Group } from "~/modules/groups";
 import { ExpenseDetails } from "./ExpenseDetails";
 import { ExpenseForm } from "./ExpenseForm";
 import { ExpensesAndBalances } from "./ExpensesAndBalances";
+import type { GroupHandlers } from "./groupHandlers";
 import { SettleUpPlan } from "./SettleUpPlan";
 
-/** How the Group screen changes the Group's Expenses. */
-export type ExpenseChanges = {
-  onAddExpense: (expense: ExpenseEntry) => boolean;
-  onEditExpense: (expenseId: string, expense: ExpenseEntry) => boolean;
-  onDeleteExpense: (expenseId: string) => boolean;
-};
+/** How the Group screen changes the Group's Expenses, and records a suggested Settlement. */
+type ExpenseChanges = Pick<
+  GroupHandlers,
+  "onAddExpense" | "onEditExpense" | "onDeleteExpense" | "onRecordSuggested"
+>;
 
 /**
  * The Group's Expenses, one of them open to see, edit or delete; its
@@ -44,7 +44,7 @@ export function GroupExpenses(props: { group: Group } & ExpenseChanges) {
           )
         }
       />
-      <SettleUpPlan group={props.group} />
+      <SettleUpPlan group={props.group} onRecord={props.onRecordSuggested} />
       <ExpenseForm
         members={props.group.members}
         heading="Record an Expense"

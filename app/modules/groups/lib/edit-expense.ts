@@ -1,5 +1,5 @@
 import { type ExpenseEntry, parseExpense } from "./expense-entry";
-import { findGroup } from "./find-group";
+import { changeGroup, findGroup } from "./find-group";
 import type { Expense, Group, Groups, GroupsChange, Refusal } from "./types";
 
 /** Which Expense, in which Group. */
@@ -55,8 +55,9 @@ function changeExpenses(
 ): GroupsChange {
   return {
     ok: true,
-    groups: groups.map((each) =>
-      each === group ? { ...each, expenses: change(each.expenses) } : each
-    ),
+    groups: changeGroup(groups, group.id, (each) => ({
+      ...each,
+      expenses: change(each.expenses),
+    })),
   };
 }
