@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  addExpense,
-  addMember,
   balancesOf,
   createGroup,
   describeSettlement,
@@ -15,6 +13,7 @@ import {
   groupIn,
   MEERA,
   RAVI,
+  randomGroups,
   type Recorded,
   withExpenses,
 } from "./fixtures";
@@ -35,43 +34,6 @@ function balancesAfterPlan(group: Group): number[] {
     balances.set(settlement.toMemberId, to - settlement.amount);
   }
   return [...balances.values()];
-}
-
-/** A Group of one to eight Members with one to six random Expenses. */
-function randomGroup(next: (below: number) => number): Group {
-  const deps = fixedDeps();
-  let groups = createGroup([], "Group", deps);
-  for (let count = 1 + next(8); groups.ok && count > 0; count -= 1) {
-    groups = addMember(groups.groups, { groupId: "id-1", name: "M" }, deps);
-  }
-  if (!groups.ok) throw new Error(groups.reason);
-  const members = groupIn(groups.groups).members.map((each) => each.id);
-  for (let count = 1 + next(6); count > 0; count -= 1) {
-    const chosen = members.filter(() => next(2) === 1);
-    const change = addExpense(
-      groups.groups,
-      {
-        groupId: "id-1",
-        description: "Expense",
-        amount: ((1 + next(1000000)) / 100).toFixed(2),
-        payerId: members[next(members.length)] ?? "",
-        memberIds: chosen.length > 0 ? chosen : members,
-      },
-      deps
-    );
-    if (!change.ok) throw new Error(change.reason);
-    groups = change;
-  }
-  return groupIn(groups.groups);
-}
-
-function randomGroups(): Group[] {
-  let seed = 11;
-  const next = (below: number) => {
-    seed = (seed * 1103515245 + 12345) % 2147483648;
-    return seed % below;
-  };
-  return Array.from({ length: 100 }, () => randomGroup(next));
 }
 
 describe("settleUpPlan", () => {
@@ -166,13 +128,22 @@ describe("settleUpPlan", () => {
   });
 
   it("leaves every Member Settled when every Settlement is made", () => {
-    for (const group of randomGroups()) {
+    for (const group of randomGroups(11, 100)) {
       expect(balancesAfterPlan(group)).toEqual(group.members.map(() => 0));
     }
   });
 
   it("has at most Members − 1 Settlements, each a positive Amount", () => {
-    for (const group of randomGroups()) {
+    const groups = randomGroups(11, 100);
+    // The random Groups must reach the bound, or this test checks nothing.
+    expect(
+      groups.some(
+        (group) =>
+          group.members.length > 2 &&
+          settleUpPlan(group).length === group.members.length - 1
+      )
+    ).toBe(true);
+    for (const group of groups) {
       const plan = settleUpPlan(group);
       expect(plan.length).toBeLessThanOrEqual(
         Math.max(group.members.length - 1, 0)

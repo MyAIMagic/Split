@@ -1,18 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  addExpense,
-  addMember,
-  balancesOf,
-  createGroup,
-  describeBalance,
-} from "../index";
+import { balancesOf, describeBalance } from "../index";
 import {
   ASHA,
-  fixedDeps,
   goaTrip,
   groupIn,
   MEERA,
   RAVI,
+  randomGroups,
   type Recorded,
   withExpenses,
 } from "./fixtures";
@@ -50,36 +44,10 @@ describe("balancesOf", () => {
   });
 
   it("always adds up to exactly zero, whatever the Group's size", () => {
-    let seed = 7;
-    const next = (below: number) => {
-      seed = (seed * 1103515245 + 12345) % 2147483648;
-      return seed % below;
-    };
-    for (let round = 0; round < 50; round += 1) {
-      const deps = fixedDeps();
-      let groups = createGroup([], "Group", deps);
-      for (let count = 1 + next(8); groups.ok && count > 0; count -= 1) {
-        groups = addMember(groups.groups, { groupId: "id-1", name: "M" }, deps);
-      }
-      if (!groups.ok) throw new Error(groups.reason);
-      const members = groupIn(groups.groups).members.map((each) => each.id);
-      for (let count = 1 + next(6); count > 0; count -= 1) {
-        const chosen = members.filter(() => next(2) === 1);
-        const change = addExpense(
-          groups.groups,
-          {
-            groupId: "id-1",
-            description: "Expense",
-            amount: ((1 + next(1000000)) / 100).toFixed(2),
-            payerId: members[next(members.length)] ?? "",
-            memberIds: chosen.length > 0 ? chosen : members,
-          },
-          deps
-        );
-        if (!change.ok) throw new Error(change.reason);
-        groups = change;
-      }
-      const sum = balancesOf(groupIn(groups.groups)).reduce(
+    const groups = randomGroups(7, 50);
+    expect(new Set(groups.map((group) => group.members.length)).size).toBe(8);
+    for (const group of groups) {
+      const sum = balancesOf(group).reduce(
         (total, each) => total + each.amount,
         0
       );

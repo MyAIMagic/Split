@@ -75,3 +75,44 @@ export function withExpenses(expenses: Recorded[], deps = fixedDeps()): Groups {
   }
   return groups;
 }
+
+/**
+ * `count` Groups (each id-1) of one to eight Members "M", each with one to six
+ * Expenses of random Amounts, Payers and Members. The same `seed` always gives
+ * the same Groups.
+ */
+export function randomGroups(seed: number, count: number): Group[] {
+  let state = seed >>> 0;
+  const next = (below: number) => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return Math.floor((state / 2 ** 32) * below);
+  };
+  return Array.from({ length: count }, () => randomGroup(next));
+}
+
+function randomGroup(next: (below: number) => number): Group {
+  const deps = fixedDeps();
+  let groups = createGroup([], "Group", deps);
+  for (let count = 1 + next(8); groups.ok && count > 0; count -= 1) {
+    groups = addMember(groups.groups, { groupId: "id-1", name: "M" }, deps);
+  }
+  if (!groups.ok) throw new Error(groups.reason);
+  const members = groupIn(groups.groups).members.map((each) => each.id);
+  for (let count = 1 + next(6); count > 0; count -= 1) {
+    const chosen = members.filter(() => next(2) === 1);
+    const change = addExpense(
+      groups.groups,
+      {
+        groupId: "id-1",
+        description: "Expense",
+        amount: ((1 + next(1000000)) / 100).toFixed(2),
+        payerId: members[next(members.length)] ?? "",
+        memberIds: chosen.length > 0 ? chosen : members,
+      },
+      deps
+    );
+    if (!change.ok) throw new Error(change.reason);
+    groups = change;
+  }
+  return groupIn(groups.groups);
+}
