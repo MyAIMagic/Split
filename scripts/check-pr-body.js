@@ -79,8 +79,16 @@ for (const issue of pr.closing) {
     );
   }
 }
+// A placeholder quoted in code (a fenced block or `inline`) is an example, not
+// a gap: only prose is checked.
+let inFence = false;
 pr.body.split("\n").forEach((line, index) => {
-  if (PLACEHOLDERS.some((pattern) => pattern.test(line))) {
+  if (/^\s*(```|~~~)/.test(line)) {
+    inFence = !inFence;
+    return;
+  }
+  const prose = line.replace(/`[^`]*`/g, "");
+  if (!inFence && PLACEHOLDERS.some((pattern) => pattern.test(prose))) {
     problems.push(
       `Line ${index + 1} still holds a placeholder: ${line.trim()}`
     );
