@@ -30,6 +30,8 @@ const noop = () => true;
 /** Every GroupScreen handler, doing nothing. */
 const handlers = {
   onAddExpense: noop,
+  onEditExpense: noop,
+  onDeleteExpense: noop,
   onAddMember: noop,
   onRecordSuggested: noop,
   onRecordSettlement: noop,

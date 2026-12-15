@@ -65,6 +65,8 @@ function render(group: Group): string {
       group={group}
       refusal={null}
       onAddExpense={noop}
+      onEditExpense={noop}
+      onDeleteExpense={noop}
       onAddMember={noop}
       onRecordSuggested={noop}
       onRecordSettlement={noop}

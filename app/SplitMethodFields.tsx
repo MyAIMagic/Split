@@ -82,15 +82,17 @@ export function ExactShares(props: {
  * The Split Method part of the Expense form: its state, its fields, and what
  * was entered. Equal (the default) chooses every Member until unticked,
  * including a Member added after the form first showed. Exact gives each
- * Member a typed Share, blank for no Share.
+ * Member a typed Share, blank for no Share. Given what was `entered` for an
+ * Expense being edited, it starts from that.
  */
 export function useSplitMethod(
   members: readonly Member[],
-  amount: string
+  amount: string,
+  entered?: SplitEntry
 ): { entry: SplitEntry; reset: () => void; fields: ReactNode } {
-  const [kind, setKind] = useState<SplitMethodKind>("equal");
-  const [unchosen, setUnchosen] = useState<ReadonlySet<string>>(new Set());
-  const [shares, setShares] = useState<Readonly<Record<string, string>>>({});
+  const [kind, setKind] = useState<SplitMethodKind>(entered?.kind ?? "equal");
+  const [unchosen, setUnchosen] = useState(() => unchosenIn(members, entered));
+  const [shares, setShares] = useState(() => typedSharesIn(entered));
   const memberIds = members.map((member) => member.id);
   const entry: SplitEntry =
     kind === "exact"
@@ -126,4 +128,27 @@ export function useSplitMethod(
     setShares({});
   }
   return { entry, reset, fields };
+}
+
+/** The Members left out of an Equal Expense as entered; none for Exact. */
+function unchosenIn(
+  members: readonly Member[],
+  entered: SplitEntry | undefined
+): ReadonlySet<string> {
+  if (!entered || entered.kind === "exact") return new Set();
+  return new Set(
+    members
+      .map((member) => member.id)
+      .filter((memberId) => !entered.memberIds.includes(memberId))
+  );
+}
+
+/** Each Member's typed Share of an Exact Expense as entered; none for Equal. */
+function typedSharesIn(
+  entered: SplitEntry | undefined
+): Readonly<Record<string, string>> {
+  if (entered?.kind !== "exact") return {};
+  return Object.fromEntries(
+    entered.shares.map((share) => [share.memberId, share.amount])
+  );
 }

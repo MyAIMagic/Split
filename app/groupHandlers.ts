@@ -2,8 +2,10 @@ import {
   addExpense,
   addMember,
   type Deps,
+  deleteExpense,
   deleteGroup,
   deleteSettlement,
+  editExpense,
   type ExpenseEntry,
   type Groups,
   type GroupsChange,
@@ -30,6 +32,8 @@ export type GroupHandlers = {
   onRemoveMember: (memberId: string) => boolean;
   onAddMember: (name: string) => boolean;
   onAddExpense: (expense: ExpenseEntry) => boolean;
+  onEditExpense: (expenseId: string, expense: ExpenseEntry) => boolean;
+  onDeleteExpense: (expenseId: string) => boolean;
   onRecordSuggested: (suggested: SuggestedSettlement) => boolean;
   onRecordSettlement: (settlement: Omit<NewSettlement, "groupId">) => boolean;
   onDeleteSettlement: (settlementId: string) => boolean;
@@ -51,6 +55,10 @@ export function groupHandlers(
     onAddMember: (name) => apply(addMember(groups, { groupId, name }, deps)),
     onAddExpense: (expense) =>
       apply(addExpense(groups, { ...expense, groupId }, deps)),
+    onEditExpense: (expenseId, expense) =>
+      apply(editExpense(groups, { ...expense, groupId, expenseId })),
+    onDeleteExpense: (expenseId) =>
+      apply(deleteExpense(groups, { groupId, expenseId })),
     onRecordSuggested: (suggested) =>
       apply(recordSuggestedSettlement(groups, { ...suggested, groupId }, deps)),
     onRecordSettlement: (settlement) =>

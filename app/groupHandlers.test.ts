@@ -100,6 +100,42 @@ describe("groupHandlers", () => {
     expect(only(next.changes)[0]?.expenses).toHaveLength(1);
   });
 
+  it("edits an Expense in the open Group, then deletes it", () => {
+    const first = handlersFor(twoGroups());
+    first.handlers.onAddExpense({
+      description: "Dinner",
+      amount: "100",
+      payerId: "id-2",
+      memberIds: ["id-2", "id-3"],
+    });
+    const added = only(first.changes)[0]?.expenses[0];
+    const second = handlersFor(only(first.changes));
+    const edited = second.handlers.onEditExpense(added?.id ?? "", {
+      description: "Lunch",
+      amount: "80",
+      payerId: "id-3",
+      kind: "exact",
+      shares: [{ memberId: "id-2", amount: "80" }],
+    });
+    expect(edited).toBe(true);
+    expect(only(second.changes)[0]?.expenses).toEqual([
+      {
+        id: added?.id,
+        description: "Lunch",
+        amount: 8000,
+        payerId: "id-3",
+        splitMethod: {
+          kind: "exact",
+          shares: [{ memberId: "id-2", amount: 8000 }],
+        },
+        createdAt: added?.createdAt,
+      },
+    ]);
+    const third = handlersFor(only(second.changes));
+    expect(third.handlers.onDeleteExpense(added?.id ?? "")).toBe(true);
+    expect(only(third.changes)[0]?.expenses).toEqual([]);
+  });
+
   it("renames the Group and a Member, removes a Member, then deletes the Group", () => {
     const first = handlersFor(twoGroups());
     first.handlers.onRenameGroup("Goa 2026");

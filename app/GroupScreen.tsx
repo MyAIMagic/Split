@@ -1,12 +1,10 @@
 import type { Group } from "~/modules/groups";
 import { ConfirmDelete } from "./ConfirmDelete";
-import { ExpenseForm } from "./ExpenseForm";
-import { ExpensesAndBalances } from "./ExpensesAndBalances";
+import { GroupExpenses } from "./GroupExpenses";
 import type { GroupHandlers } from "./groupHandlers";
 import { Members } from "./Members";
 import { Refusal } from "./Refusal";
 import { RenameForm } from "./RenameForm";
-import { SettleUpPlan } from "./SettleUpPlan";
 import { Settlements } from "./Settlements";
 
 export function GroupScreen(
@@ -34,14 +32,12 @@ export function GroupScreen(
       />
       {props.group.members.length > 0 && (
         <>
-          <ExpensesAndBalances group={props.group} />
-          <SettleUpPlan
+          <GroupExpenses
             group={props.group}
-            onRecord={props.onRecordSuggested}
-          />
-          <ExpenseForm
-            members={props.group.members}
-            onSubmit={props.onAddExpense}
+            onAddExpense={props.onAddExpense}
+            onEditExpense={props.onEditExpense}
+            onDeleteExpense={props.onDeleteExpense}
+            onRecordSuggested={props.onRecordSuggested}
           />
           <Settlements
             group={props.group}
