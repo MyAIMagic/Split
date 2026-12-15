@@ -3,14 +3,14 @@ No server, no database.
 
 ## Commands
 
-| Task       | Command                                                |
-| ---------- | ------------------------------------------------------ |
-| Install    | `npm install` (also installs the pre-commit hook)      |
-| Dev server | `npm run dev`                                          |
-| Check all  | `npm run check`                                        |
-| Tests      | `npm run test` (`npm run test:watch` while you work)   |
-| Mutation   | `npm run test:mutation` (grades the lines you changed) |
-| Format     | `npm run format`                                       |
+| Task       | Command                                                                   |
+| ---------- | ------------------------------------------------------------------------- |
+| Install    | `npm install` (also installs the pre-commit hook), `pipx install semgrep` |
+| Dev server | `npm run dev`                                                             |
+| Check all  | `npm run check`                                                           |
+| Tests      | `npm run test` (`npm run test:watch` while you work)                      |
+| Mutation   | `npm run test:mutation` (grades the lines you changed)                    |
+| Format     | `npm run format`                                                          |
 
 ## Verification checks
 

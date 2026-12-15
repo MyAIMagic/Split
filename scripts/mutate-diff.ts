@@ -7,24 +7,26 @@
  * yours.
  *
  * A line is "touched" if one of these is true:
- * - A commit added or changed it after your diff base: the commit you last
- *   reset to with `npm run reset <slug>`, not `main`. See `findDiffBase`
- *   below.
+ * - A commit added or changed it after your diff base: the merge base with
+ *   `origin/main`. See `findDiffBase` below.
  * - It is staged or unstaged in the work tree now.
  * - It is in an untracked file. A new file is yours, so every line counts.
  *
  * You can also name the files or directories yourself. That skips the diff
  * and grades every line of them:
  *
- *     npm run test:mutation -- app/lib/analytics.ts
- *     npm run test:mutation -- app/lib
+ *     npm run test:mutation -- app/modules/groups/lib/add-member.ts
+ *     npm run test:mutation -- app/modules/groups
  *
- * See the "Verification checks" section of AGENTS.md for how to read the
- * result.
+ * Test files and test helpers (anything under a `tests/` directory) are never
+ * mutated: a mutant there grades the suite against itself.
+ *
+ * The run fails if any mutant survives: `thresholds.break` in
+ * `stryker.conf.mjs` is 100.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, statSync, readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 
 /**
  * The top of the repository.
@@ -45,13 +47,11 @@ const repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], {
  * changes. Everywhere else, every mutant comes back `NoCoverage`, which you
  * already knew, and the run costs minutes to tell you.
  *
- * Today that is `app/lib/`, `app/modules/` and `request-logger/`. The route
- * modules still hold most of the queries and the rules, and no test imports
- * one of them — a loader needs a `Request` and a database. That is a real
- * gap, and mutation testing is not the tool that closes it: write the test
- * first, then grade it here.
+ * Today that is `app/modules/`: every module there has its own tests (see
+ * `scripts/check-module-tests.js`). The screens in `app/` have only smoke
+ * tests, so a mutant there mostly comes back `NoCoverage`.
  */
-const TESTED_ROOTS = ["app/lib/", "app/modules/", "request-logger/"];
+const TESTED_ROOTS = ["app/modules/"];
 
 /**
  * Run git and return its output, one line per entry.
@@ -80,44 +80,18 @@ function git(args: string[], { optional = false } = {}): string[] {
 }
 
 /**
- * The commit that "your diff" is measured from.
+ * The commit that "your diff" is measured from: the merge base with
+ * `origin/main`, then with `main`. Everything after it, committed or not, is
+ * what a pull request to `main` would change.
  *
- * After `npm run reset <slug>`, your branch holds `main` plus every lesson
- * commit up to that slug. A diff against `main` holds all of those lessons, so
- * it is the wrong base. The right base is the commit you reset to: everything
- * after it, committed or not, is yours.
+ * Not the reflog: any `git reset` (implement-spec resets a worktree onto the
+ * integration branch) or a fresh worktree would then hide the branch's
+ * earlier commits, and the run would pass on nothing.
  *
- * `npm run reset` does a `git reset`, so the base is the last reset (or branch
- * creation) in the reflog of the current branch, if HEAD still contains it.
- * If not, it is the merge base with `origin/main`, then with `main`. A clone
- * with neither gets null. The script then examines only the uncommitted
- * changes, which is still a usable result.
+ * A clone with neither ref gets null. The script then examines only the
+ * uncommitted changes, which is still a usable result.
  */
 function findDiffBase(): string | null {
-  const branch = git(["symbolic-ref", "--quiet", "--short", "HEAD"], {
-    optional: true,
-  })[0];
-  const reflog = git(
-    [
-      "reflog",
-      "show",
-      "--format=%H%x09%gs",
-      branch ? `refs/heads/${branch}` : "HEAD",
-    ],
-    { optional: true }
-  );
-  for (const line of reflog) {
-    const [sha, subject = ""] = line.split("\t");
-    const isStart =
-      subject.startsWith("reset: moving to") ||
-      subject.startsWith("branch: Created from");
-    if (!sha || !isStart) continue;
-    // A reset that HEAD has since moved away from (a rebase, say) is no
-    // longer the start of your work. Stop looking, and use the merge base.
-    if (isAncestorOfHead(sha)) return sha;
-    break;
-  }
-
   for (const ref of ["origin/main", "main"]) {
     const [sha] = git(["merge-base", "HEAD", ref], { optional: true });
     if (sha) return sha;
@@ -125,20 +99,12 @@ function findDiffBase(): string | null {
   return null;
 }
 
-function isAncestorOfHead(sha: string): boolean {
-  try {
-    execFileSync("git", ["merge-base", "--is-ancestor", sha, "HEAD"], {
-      cwd: repoRoot,
-      stdio: "ignore",
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function isSource(file: string): boolean {
-  return /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file);
+  return (
+    /\.tsx?$/.test(file) &&
+    !/\.test\.tsx?$/.test(file) &&
+    !file.split("/").includes("tests")
+  );
 }
 
 function isTested(file: string): boolean {
@@ -155,7 +121,11 @@ function walk(dir: string): string[] {
   });
 }
 
-/** The files the arguments name, with a directory expanded to its contents. */
+/**
+ * The files the arguments name, with a directory expanded to its contents.
+ * Each path is made relative to the repository root, so `./app/modules/x`
+ * and an absolute path match `TESTED_ROOTS` the same as `app/modules/x`.
+ */
 function namedFiles(args: string[]): string[] {
   return args.flatMap((arg) => {
     const absolute = resolve(repoRoot, arg);
@@ -163,7 +133,8 @@ function namedFiles(args: string[]): string[] {
       console.error(`No such file or directory: ${arg}`);
       process.exit(1);
     }
-    return statSync(absolute).isDirectory() ? walk(arg) : [arg];
+    const path = relative(repoRoot, absolute);
+    return statSync(absolute).isDirectory() ? walk(path) : [path];
   });
 }
 
@@ -227,7 +198,7 @@ if (targets.length === 0) {
           ". There is nothing worth mutating.\n" +
           "Change a file in one of those directories, or name what to " +
           "mutate yourself:\n\n" +
-          "  npm run test:mutation -- app/lib\n"
+          "  npm run test:mutation -- app/modules/groups\n"
       : "Nothing to mutate. " +
           `Mutation testing here covers ${TESTED_ROOTS.join(" and ")} only — ` +
           "see the comment on TESTED_ROOTS in this file.\n"

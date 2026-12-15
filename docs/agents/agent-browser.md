@@ -49,7 +49,10 @@ change you are reporting on trust.
 Screenshots are PR evidence: a before and an after for a change that shows in
 the UI. Save them under `.scratch/` (for example
 `agent-browser screenshot ./.scratch/after.png`). `.scratch/` is git-ignored:
-never commit a screenshot.
+never commit a screenshot. GitHub's API cannot upload an image, so put
+`<!-- screenshot: ./.scratch/after.png -->` where each one goes, and write a
+cost you cannot read as `<to be added>`: the person fills both in, and
+`.github/workflows/pr-body.yml` fails until they have.
 
 ## No sign-in, no seed data
 
