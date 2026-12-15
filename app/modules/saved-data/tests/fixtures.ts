@@ -7,8 +7,9 @@ import {
 
 /**
  * "Goa trip" (id-1) with Asha (id-2), Ravi (id-3) and Meera (id-4) and a
- * ₹1,250.50 Equal Expense (id-5) paid by Asha among Asha and Ravi, and an
- * empty Group "Flat 4B" (id-6).
+ * ₹1,250.50 Equal Expense (id-5) paid by Asha among Asha and Ravi, a ₹500
+ * Exact Expense (id-6) paid by Ravi with Shares ₹300.25 for Asha and ₹199.75
+ * for Meera, and an empty Group "Flat 4B" (id-7).
  */
 export function goaTrip(): Groups {
   let count = 0;
@@ -27,6 +28,23 @@ export function goaTrip(): Groups {
       amount: "1,250.50",
       payerId: "id-2",
       memberIds: ["id-2", "id-3"],
+    },
+    deps
+  );
+  if (!change.ok) throw new Error(change.reason);
+  change = addExpense(
+    change.groups,
+    {
+      groupId: "id-1",
+      description: "Taxi",
+      amount: "500",
+      payerId: "id-3",
+      kind: "exact",
+      shares: [
+        { memberId: "id-2", amount: "300.25" },
+        { memberId: "id-3", amount: "" },
+        { memberId: "id-4", amount: "199.75" },
+      ],
     },
     deps
   );

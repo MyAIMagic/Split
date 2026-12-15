@@ -1,4 +1,4 @@
-import type { Group, NewExpense } from "~/modules/groups";
+import type { ExpenseEntry, Group } from "~/modules/groups";
 import { ExpenseForm } from "./ExpenseForm";
 import { ExpensesAndBalances } from "./ExpensesAndBalances";
 import { NameForm } from "./NameForm";
@@ -9,7 +9,7 @@ export function GroupScreen(props: {
   group: Group;
   refusal: string | null;
   onAddMember: (name: string) => boolean;
-  onAddExpense: (expense: Omit<NewExpense, "groupId">) => boolean;
+  onAddExpense: (expense: ExpenseEntry) => boolean;
   onBack: () => void;
 }) {
   return (

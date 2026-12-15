@@ -7,8 +7,7 @@ import {
   memberName,
   spendingTotal,
 } from "~/modules/groups";
-
-const SPLIT_METHOD_NAMES = { equal: "Equal" } as const;
+import { SPLIT_METHOD_NAMES } from "./SplitMethodFields";
 
 /** The Group's Expenses newest first, its spending total and its Balances. */
 export function ExpensesAndBalances(props: { group: Group }) {

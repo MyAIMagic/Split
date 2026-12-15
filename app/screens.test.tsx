@@ -9,6 +9,7 @@ import {
 } from "~/modules/groups";
 import { GroupList } from "./GroupList";
 import { GroupScreen } from "./GroupScreen";
+import { ExactShares } from "./SplitMethodFields";
 
 function goaTrip(): Groups {
   let count = 0;
@@ -161,5 +162,74 @@ describe("GroupScreen with Expenses", () => {
     expect(html).toContain(
       "Every Member is settled, so the Settle-up Plan is empty."
     );
+  });
+
+  it("lists an Exact Expense and counts its Shares in the Balances", () => {
+    const [goa] = goaTrip();
+    if (!goa) throw new Error("no Group");
+    const [asha, ravi] = goa.members;
+    if (!asha || !ravi) throw new Error("no Members");
+    const lunch = addExpense(
+      goaTrip(),
+      {
+        groupId: goa.id,
+        description: "Lunch",
+        amount: "₹300",
+        payerId: asha.id,
+        kind: "exact",
+        shares: [{ memberId: ravi.id, amount: "300" }],
+      },
+      { now: () => 1000, newId: () => "expense-0" }
+    );
+    if (!lunch.ok) throw new Error(lunch.reason);
+    const html = render(lunch.groups[0] as Group);
+    expect(html).toContain("Lunch: ₹300.00, Payer Asha, Split Method Exact");
+    expect(html).toContain("Asha is owed ₹300.00");
+    expect(html).toContain("Ravi owes ₹300.00");
+    expect(html).toContain("Ravi pays Asha ₹300.00");
+  });
+
+  it("offers the Equal and Exact Split Methods, Equal first", () => {
+    const [goa] = goaTrip();
+    if (!goa) throw new Error("no Group");
+    const html = render(goa);
+    expect(html).toContain("<legend>Split Method</legend>");
+    expect(html).toMatch(
+      /type="radio" name="split-method" checked=""\/> Equal/
+    );
+    expect(html).toContain("Exact");
+  });
+});
+
+describe("ExactShares", () => {
+  const [goa] = goaTrip();
+  if (!goa) throw new Error("no Group");
+  const [asha, ravi] = goa.members;
+  if (!asha || !ravi) throw new Error("no Members");
+
+  function shown(amount: string, shares: Record<string, string>): string {
+    return renderToString(
+      <ExactShares
+        members={goa.members}
+        amount={amount}
+        shares={shares}
+        onChange={noop}
+      />
+    ).replaceAll("<!-- -->", "");
+  }
+
+  it("has a Share for each Member, named, blank for no Share", () => {
+    const html = shown("", {});
+    expect(html).toContain("Exact Shares (₹), blank for no Share");
+    for (const name of ["Asha", "Ravi", "Meera"]) {
+      expect(html).toContain(`${name} <input`);
+    }
+    expect(html).toContain("Enter the Amount to see how much is unassigned.");
+  });
+
+  it("shows how much of the Amount the typed Shares leave unassigned", () => {
+    const html = shown("₹300", { [asha.id]: "100", [ravi.id]: "50" });
+    expect(html).toContain('value="100"');
+    expect(html).toContain("₹150.00 of the Amount is unassigned.");
   });
 });
