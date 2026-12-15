@@ -5,7 +5,14 @@ export { createGroup } from "./lib/create-group";
 export { expensesNewestFirst, spendingTotal } from "./lib/expense-list";
 export { findGroup } from "./lib/find-group";
 export { sharesOf } from "./lib/shares";
-export type { Deps, Group, Groups, GroupsChange, Member } from "./lib/types";
+export type {
+  Deps,
+  Expense,
+  Group,
+  Groups,
+  GroupsChange,
+  Member,
+} from "./lib/types";
 export {
   formatAmount,
   type Paise,

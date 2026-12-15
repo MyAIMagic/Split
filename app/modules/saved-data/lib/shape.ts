@@ -1,4 +1,4 @@
-import type { Group, Groups, Member } from "~/modules/groups";
+import type { Expense, Group, Groups, Member } from "~/modules/groups";
 
 /** Thrown when saved data does not have the expected shape. */
 export class WrongShape extends Error {}
@@ -46,7 +46,7 @@ function member(value: unknown): Member {
   return { id: text(field(value, "id")), name: text(field(value, "name")) };
 }
 
-function expense(value: unknown): Group["expenses"][number] {
+function expense(value: unknown): Expense {
   const splitMethod = field(value, "splitMethod");
   if (field(splitMethod, "kind") !== "equal") fail();
   return {
