@@ -10,7 +10,7 @@ export type ParsedAmount =
 const TYPED_RUPEES = /^(-?)₹?\s*(-?)(\d+(?:,\d+)*)(?:\.(\d+))?$/;
 
 /**
- * Parse rupees as read on a bill (`₹1,250.50`, `1250.5`, `1250`) into paise.
+ * Parse typed rupees (`₹1,250.50`, `1250.5`, `1250`) into paise.
  * Works on the digits only: no floating-point arithmetic.
  */
 export function parseAmount(typed: string): ParsedAmount {
