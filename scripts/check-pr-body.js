@@ -2,9 +2,10 @@
 // - GitHub would close a spec (an issue with sub-issues) on merge. GitHub
 //   reads "close #3" even inside "does not close #3", so this asks GitHub
 //   which issues it will close rather than reading the words.
-// - A placeholder is still there: "<to be added>" (the agent run cost, which
-//   only a person can read from /usage) or "<!-- screenshot: … -->" (GitHub's
-//   API cannot upload an image, so a person drops it in).
+// - A placeholder is still there: "<to be added>" (the agent run cost: a
+//   person reads it from /usage, and a factory run writes it from the run) or
+//   "<!-- screenshot: … -->" (a screenshot nobody attached: `gh pr edit
+//   --attach` uploads it and puts it in the body).
 // Usage: node scripts/check-pr-body.js <pr-number>
 //        node scripts/check-pr-body.js --json <file>   ({ body, closing: [{ number, subIssues }] })
 // CI runs it from .github/workflows/pr-body.yml on every edit of the body.
@@ -99,7 +100,7 @@ if (problems.length > 0) {
   console.error("The PR body is not ready to merge:\n");
   for (const problem of problems) console.error(`  - ${problem}`);
   console.error(
-    "\nFill in the cost from /usage and drop each screenshot into the body on GitHub."
+    "\nFill in the cost from /usage, and attach each screenshot with `gh pr edit <number> --attach <file>`."
   );
   process.exit(1);
 }
