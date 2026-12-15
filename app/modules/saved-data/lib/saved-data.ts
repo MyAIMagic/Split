@@ -1,5 +1,5 @@
 import type { Groups } from "~/modules/groups";
-import { field, groupsIn, WrongShape } from "./shape";
+import { groupsIn, versionIn } from "./shape";
 
 /**
  * One step that upgrades saved data from one version to the next. Step 1
@@ -43,15 +43,11 @@ export function loadGroups(
   if (!saved) return { ok: true, groups: [] };
   try {
     let data: unknown = JSON.parse(saved);
-    const version = field(data, "version");
-    if (!Number.isSafeInteger(version) || (version as number) < 1) {
-      throw new WrongShape();
-    }
-    const current = currentVersion(upgrades);
-    if ((version as number) > current) {
+    const version = versionIn(data);
+    if (version > currentVersion(upgrades)) {
       return { ok: false, reason: NEWER_VERSION };
     }
-    for (const step of upgrades.slice((version as number) - 1)) {
+    for (const step of upgrades.slice(version - 1)) {
       data = step(Object(data));
     }
     return { ok: true, groups: groupsIn(data) };

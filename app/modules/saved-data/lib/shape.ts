@@ -30,6 +30,14 @@ function amount(value: unknown): number {
     : fail();
 }
 
+/** The saved version: a whole number from 1 up. */
+export function versionIn(value: unknown): number {
+  const version = field(value, "version");
+  return Number.isSafeInteger(version) && (version as number) >= 1
+    ? (version as number)
+    : fail();
+}
+
 function list<T>(value: unknown, item: (each: unknown) => T): T[] {
   return Array.isArray(value) ? value.map(item) : fail();
 }
