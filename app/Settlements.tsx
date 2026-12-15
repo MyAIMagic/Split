@@ -7,7 +7,7 @@ import {
   type Settlement,
   settlementsNewestFirst,
 } from "~/modules/groups";
-import { MemberField, TextField } from "./ExpenseFields";
+import { MemberField, TextField } from "./FormFields";
 
 /**
  * The Group's Settlements newest first, apart from its Expenses, and a form to

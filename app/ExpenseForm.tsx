@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import type { Member, NewExpense } from "~/modules/groups";
-import { ChosenMembers, MemberField, TextField } from "./ExpenseFields";
+import { ChosenMembers, MemberField, TextField } from "./FormFields";
 
 /**
  * Records an Equal Expense. Every Member is chosen until unticked, including
