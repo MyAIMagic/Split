@@ -5,6 +5,7 @@ import * as sandcastle from "@ai-hero/sandcastle";
 import { noSandbox } from "@ai-hero/sandcastle/sandboxes/no-sandbox";
 import type { z } from "zod/v4";
 import { claudeAgent, required, writeJson } from "../shared/common";
+import { meterCost } from "../shared/cost";
 import { extractionPrompt } from "../shared/extraction-prompt";
 import { runWithExtraction } from "../shared/run-with-extraction";
 import { diffLines } from "./diff-lines";
@@ -17,12 +18,13 @@ const VERDICT = "/tmp/review-verdict.md";
 // The agent fixes and commits, writes the verdict file, and hands back the
 // findings it left. This script lists those findings in the verdict. The
 // workflow pushes the commits, posts the verdict and the inline comments,
-// and marks the PR ready.
+// and marks the PR ready. Both passes report a cost; the meter adds them up.
+const meter = meterCost("review");
 const result = await runWithExtraction({
   name: "review",
   agent: claudeAgent(),
   sandbox: noSandbox(),
-  logging: { type: "stdout" },
+  logging: meter.logging,
   promptFile: path.join(import.meta.dirname, "prompt.md"),
   promptArgs: {
     PR_NUMBER: required("PR_NUMBER"),
@@ -31,7 +33,7 @@ const result = await runWithExtraction({
   },
   output: sandcastle.Output.object({ tag: "comments", schema: reviewSchema }),
   extractionPrompt: extractionPrompt("comments", reviewSchema),
-});
+}).finally(meter.writeCost);
 
 const git = (...args: string[]): string =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });

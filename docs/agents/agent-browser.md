@@ -49,10 +49,18 @@ change you are reporting on trust.
 Screenshots are PR evidence: a before and an after for a change that shows in
 the UI. Save them under `.scratch/` (for example
 `agent-browser screenshot ./.scratch/after.png`). `.scratch/` is git-ignored:
-never commit a screenshot. GitHub's API cannot upload an image, so put
-`<!-- screenshot: ./.scratch/after.png -->` where each one goes, and write a
-cost you cannot read as `<to be added>`: the person fills both in, and
-`.github/workflows/pr-body.yml` fails until they have.
+never commit a screenshot. Reference each one in the body by its path, such
+as `![after](./.scratch/after.png)`, and pass the file with `--attach`:
+`gh pr create --attach ./.scratch/after.png` uploads it and rewrites the
+reference to its URL. `gh pr edit`, `gh pr comment` and `gh issue comment` take
+`--attach` too. Write the agent run cost from `/usage`.
+
+In a factory run (`docs/agents/factory.md`), save screenshots to
+`/tmp/evidence/` and reference them by absolute path. The workflow attaches
+them and writes the cost from the run itself.
+
+`.github/workflows/pr-body.yml` fails while a `<to be added>` cost or a
+`<!-- screenshot: … -->` placeholder is left in the body.
 
 ## No sign-in, no seed data
 

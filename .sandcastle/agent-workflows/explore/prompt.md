@@ -19,18 +19,18 @@ Include filenames, and lines of code. Remember that the agent that implements wi
 
 4. VERDICT. Give each issue one `tag`. The workflow branches on it.
    - `easy-call`: the right change is clear, nobody would disagree with any decision in it, and you would be happy for the pull request to land without you. It goes straight to the implementer.
-   - `needs-a-human`: somebody has to decide something first (a migration, a name, a policy, a trade), or the issue's claims did not hold up.
+   - `needs-a-human`: somebody has to decide something first (a one-way door, a name, a policy, a trade), or the issue's claims did not hold up.
    - `blocked`: waiting on something outside this repository, or on information only the reporter has.
 
-   A one-way door takes `needs-a-human` or `blocked`. If you are weighing it up, that weighing is the answer: it is not an easy call.
+   The one-way doors are listed in docs/agents/merge-policy.md: how money is stored or rounded, currency support, the format of data saved in the browser, and anything in `.github/`, `.claude/` or `.agents/`. A one-way door takes `needs-a-human` or `blocked`. If you are weighing it up, that weighing is the answer: it is not an easy call.
 
 5. COMMENT. Write one Markdown `comment` per issue.
    - A duplicate's comment is ONE line: why it is the same issue. The workflow adds "Closed as duplicate of #N." under it.
    - A survivor's comment is skimmable, about 20 lines. Use the style guide in the /pr skill.
      - the tag, and one line on why;
      - whether the issue's claims hold up against the code, with evidence.
-     - the blast radius, in prose: the 2–3 places that matter (modules under app/modules/, routes, tables). A schema change or a migration goes first, and loudly;
-     - whether it's a one-way or a two-way door
+     - the blast radius, in prose: the 2–3 places that matter (modules under app/modules/, screens). A one-way door from docs/agents/merge-policy.md goes first, and loudly;
+     - whether it's a one-way or a two-way door, by docs/agents/merge-policy.md
      - the duplicates closed onto it, crediting by number any detail only they had;
      - last, the open questions a human has to settle. An empty list is a claim, and usually a wrong one.
    - When an issue shows in the UI, save a screenshot of it as /tmp/evidence/<issue-number>-<name>.png. Reference it in that issue's comment by its absolute path, e.g. `![now](/tmp/evidence/12-now.png)`. The workflow uploads them.

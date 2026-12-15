@@ -16,8 +16,8 @@ which shows any line that changed on the way.
 
 The human reviewer gets **decisions** only: product behaviour the ticket
 leaves open, or a trade-off between two documented rules. Everything else you
-fix on `{{BRANCH}}`, however large: deepening a module, taking `db` as a
-parameter, writing the tests a module lacks, extracting a shared component,
+fix on `{{BRANCH}}`, however large: deepening a module, taking `now` and
+`newId` from the caller instead of reading the clock or making IDs, writing the tests a module lacks, extracting a shared component,
 splitting a function off a lint exemption list. A fix is done when
 `npm run check` passes and the hook accepts its commit. Commit each fix on
 its own. The workflow pushes your commits. Leave `.github/` untouched.

@@ -7,7 +7,7 @@ open any code. Build the ticket, and only the ticket.
 Read CODING_STANDARDS.md.
 
 - Behaviour goes in a deep module under app/modules/, behind an entry point a
-  test can call, never inline in a loader.
+  test can call, never inline in a component.
 - Ship tests with the code. End with more passing tests than you started
   with, and none failing.
 - `npm run build` must pass too.
@@ -24,4 +24,6 @@ Read CODING_STANDARDS.md.
 Write /tmp/pr-body.md in the voice of the `pr` skill: what the ticket asked
 for, what you built, what you deliberately left out. In its Evidence section,
 reference each screenshot by its absolute path, e.g.
-`![after](/tmp/evidence/after.png)`. The workflow uploads them.
+`![after](/tmp/evidence/after.png)`. The workflow uploads them with
+`--attach` and adds the agent run cost, so write no `<to be added>` or
+`<!-- screenshot: … -->` placeholder.

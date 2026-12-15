@@ -9,7 +9,7 @@ ticket out of a queue.
 Read CODING_STANDARDS.md.
 
 - Behaviour goes in a deep module under app/modules/, behind an entry point a
-  test can call, never inline in a loader.
+  test can call, never inline in a component.
 - Tests ship in this ticket. End with more passing tests than you started
   with.
 - The review workflow checks you against the ticket's "Done when". Reread it
@@ -26,11 +26,8 @@ Read CODING_STANDARDS.md.
 - When the change shows in the UI, save a before and an after screenshot as
   PNGs in /tmp/evidence/.
 
-**Leave `purchases.created_at` and `courses.instructor_id` unindexed**, on
-purpose. If your ticket's report is slow, say so in your summary and leave it
-slow.
-
 Write your summary to /tmp/pr-body.md: what the ticket asked for, what you
 built, what you deliberately left out. In its Evidence section, reference each
 screenshot by its absolute path, e.g. `![after](/tmp/evidence/after.png)`. The
-workflow uploads them.
+workflow uploads them with `--attach` and adds the agent run cost, so write no
+`<to be added>` or `<!-- screenshot: … -->` placeholder.

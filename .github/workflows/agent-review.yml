@@ -119,7 +119,7 @@ jobs:
           gh pr edit "$PR_NUMBER" --add-label "agent:in-progress"
 
       - name: Checkout the pull request
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # The PR's head, so the review's fixes are commits on top of it.
           # Full history: the review diffs it against the base.
@@ -155,7 +155,7 @@ jobs:
           cat /tmp/review-spec.md
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -167,7 +167,7 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code
 
       - name: Cache agent-browser's Chrome
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.agent-browser/browsers
           key: agent-browser-0.27.0-${{ runner.os }}
@@ -179,12 +179,10 @@ jobs:
           npm install -g agent-browser@0.27.0
           agent-browser install
 
-      - name: Migrate and seed the database
-        # The pre-commit hook runs on every commit the agent makes, and the
-        # repo's checks need a database.
-        run: |
-          npm run db:migrate
-          npm run db:seed
+      - name: Install semgrep
+        # `npm run check` runs `lint:semgrep`, and the agent runs `npm run
+        # check` before it reports. check.yml installs it the same way.
+        run: pipx install semgrep
 
       - name: Open the branch
         run: |
@@ -204,6 +202,17 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           OUTPUT_DIR: ${{ runner.temp }}
         run: npx tsx .sandcastle/agent-workflows/review/review.ts
+
+      - name: Report the run's cost
+        # Both passes of the review (the work, then the extraction) report a
+        # cost; review.ts adds them up. It goes in the job summary and the
+        # verdict.
+        if: always()
+        id: cost
+        run: |
+          line="$(cat "$RUNNER_TEMP/agent-cost.md" 2>/dev/null || echo "Agent run cost (from the run): not captured, see the logs")"
+          echo "line=$line" >> "$GITHUB_OUTPUT"
+          echo "$line" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Push the review's fixes
         id: push
@@ -262,12 +271,88 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "number=${url##*/}" >> "$GITHUB_OUTPUT"
 
+      - name: Decide whether this pull request may merge itself
+        # Off by default. Auto-merge goes on only when every condition holds;
+        # otherwise the verdict says a human must merge, and why. This step
+        # runs nothing the agent or the PR wrote: it reads the verdict, the
+        # PR body and the list of changed files as text.
+        #
+        # The conditions, from docs/agents/merge-policy.md:
+        #   - the repo variable FACTORY_AUTO_MERGE is "true";
+        #   - the verdict is PASS on both axes, and the fixes were pushed to
+        #     this PR (not to a fallback branch);
+        #   - the PR body's Merge Danger says **Door:** two-way;
+        #   - the diff touches no money or saved-data code in app/modules/
+        #     (MONEY_PATHS and MONEY_LINES below), and nothing in .github/,
+        #     .claude/ or .agents/;
+        #   - main has a ruleset with required status checks, so `--auto`
+        #     waits for `check` and `pr-body` instead of merging at once.
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_PAT }}
+          AUTO_MERGE: ${{ vars.FACTORY_AUTO_MERGE }}
+          FALLBACK: ${{ steps.push.outputs.fallback }}
+          # A path under app/modules/ that names money or saved data.
+          MONEY_PATHS: "^app/modules/.*(amount|money|paise|rupee|currenc|split|share|balance|settle|round|saved|storage|persist)"
+          # A changed line under app/modules/ that handles money or saved data.
+          MONEY_LINES: 'localStorage|sessionStorage|indexedDB|Paise|Math\.(round|floor|ceil|trunc)|toFixed'
+        run: |
+          set -euo pipefail
+          reasons=()
+          [ "$AUTO_MERGE" = "true" ] \
+            || reasons+=("the repo variable \`FACTORY_AUTO_MERGE\` is not \`true\`")
+          [ "$FALLBACK" != "true" ] \
+            || reasons+=("this review's fixes went to another branch")
+          { grep -q '^## Standards: PASS' /tmp/review-verdict.md \
+              && grep -q '^## Spec: PASS' /tmp/review-verdict.md; } 2>/dev/null \
+            || reasons+=("the verdict is not PASS on both axes")
+
+          door="$(gh pr view "$PR_NUMBER" --json body --jq .body | grep -im1 '\*\*Door:\*\*' || true)"
+          { grep -qi 'two-way' <<< "$door" && ! grep -qi 'one-way' <<< "$door"; } \
+            || reasons+=("its Merge Danger does not say **Door:** two-way")
+
+          gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" \
+            --jq '.[].filename' > /tmp/changed-files.txt
+          if grep -qE '^\.(github|claude|agents)/' /tmp/changed-files.txt; then
+            reasons+=("it changes \`.github/\`, \`.claude/\` or \`.agents/\`")
+          fi
+          # To a file first, then one grep over it: a `grep -q` at the end
+          # of a pipe stops early, and under pipefail the SIGPIPE would read
+          # as "no match", which here would mean "may merge".
+          gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" \
+            --jq '.[] | select(.filename | startswith("app/modules/")) | .patch // ""' \
+            > /tmp/module-patches.diff
+          if grep -qiE "$MONEY_PATHS" /tmp/changed-files.txt; then
+            reasons+=("it changes money or saved-data code in \`app/modules/\`")
+          elif grep -qiE "^[+-].*(${MONEY_LINES})" /tmp/module-patches.diff; then
+            reasons+=("it changes lines in \`app/modules/\` that handle money or saved data")
+          fi
+
+          checks="$(gh api "repos/$GH_REPO/rules/branches/$BASE_REF" \
+            --jq '[.[] | select(.type == "required_status_checks")] | length' || echo 0)"
+          [ "$checks" -gt 0 ] \
+            || reasons+=("\`$BASE_REF\` requires no status checks, so auto-merge would not wait for CI")
+
+          if [ "${#reasons[@]}" -eq 0 ]; then
+            echo "auto=true" >> "$GITHUB_OUTPUT"
+            printf '\n## Merge\n\nAuto-merge is on: GitHub merges this pull request once its required checks pass.\n' \
+              > /tmp/merge-note.md
+          else
+            echo "auto=false" >> "$GITHUB_OUTPUT"
+            {
+              printf '\n## Merge\n\nA human must merge this pull request:\n\n'
+              printf -- '- %s\n' "${reasons[@]}"
+            } > /tmp/merge-note.md
+          fi
+          cat /tmp/merge-note.md
+
       - name: Post the verdict on the pull request
         if: always()
         env:
           GH_TOKEN: ${{ secrets.FACTORY_PAT }}
           FALLBACK: ${{ steps.push.outputs.fallback }}
           FALLBACK_URL: ${{ steps.fallback.outputs.url }}
+          COST_LINE: ${{ steps.cost.outputs.line }}
         run: |
           set -euo pipefail
           [ -s /tmp/review-verdict.md ] || \
@@ -280,9 +365,19 @@ jobs:
               echo "The fixes are on \`$FALLBACK_BRANCH\`${FALLBACK_URL:+, opened as ${FALLBACK_URL}}. Labelled \`agent:blocked\`: keep one of the two PRs."
             } >> /tmp/review-verdict.md
           fi
+          # The merge decision. A run that failed before it was made gets
+          # the same answer in words: a human merges.
+          if [ -s /tmp/merge-note.md ]; then
+            cat /tmp/merge-note.md >> /tmp/review-verdict.md
+          else
+            printf '\n## Merge\n\nA human must merge this pull request: the run stopped before it decided.\n' \
+              >> /tmp/review-verdict.md
+          fi
           {
             echo ""
             echo "---"
+            echo ""
+            echo "${COST_LINE:-Agent run cost (from the run): not captured, see the logs}"
             echo ""
             echo "Reviewed by the review workflow — [logs](${RUN_URL}). This run"
             echo "saw the diff, the standards and the ticket, and nothing else."
@@ -327,6 +422,20 @@ jobs:
             gh pr ready "$PR_NUMBER"
           else
             echo "No verdict, so the PR stays a draft."
+          fi
+
+      - name: Turn on auto-merge
+        # Only when the decision above said so, and after the PR went ready:
+        # a draft cannot merge. `--auto` waits for main's required checks.
+        if: steps.merge.outputs.auto == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_PAT }}
+        run: |
+          set -euo pipefail
+          if ! gh pr merge "$PR_NUMBER" --auto --merge; then
+            gh pr comment "$PR_NUMBER" --body \
+              "Auto-merge could not be turned on — [logs](${RUN_URL}). Check that the repo allows auto-merge. A human must merge this pull request. <!-- factory:status -->"
+            exit 1
           fi
 
       - name: Mark blocked on failure or a rejected push
