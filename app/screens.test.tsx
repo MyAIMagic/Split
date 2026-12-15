@@ -7,9 +7,9 @@ import {
   type Group,
   type Groups,
 } from "~/modules/groups";
-import { ExpenseForm } from "./ExpenseForm";
 import { GroupList } from "./GroupList";
 import { GroupScreen } from "./GroupScreen";
+import { ExactShares } from "./SplitMethodFields";
 
 function goaTrip(): Groups {
   let count = 0;
@@ -200,18 +200,35 @@ describe("GroupScreen with Expenses", () => {
   });
 });
 
-describe("ExpenseForm with the Exact Split Method", () => {
-  it("has a Share for each Member and shows the unassigned Amount", () => {
-    const [goa] = goaTrip();
-    if (!goa) throw new Error("no Group");
-    const html = renderToString(
-      <ExpenseForm members={goa.members} onSubmit={noop} kind="exact" />
+describe("ExactShares", () => {
+  const [goa] = goaTrip();
+  if (!goa) throw new Error("no Group");
+  const [asha, ravi] = goa.members;
+  if (!asha || !ravi) throw new Error("no Members");
+
+  function shown(amount: string, shares: Record<string, string>): string {
+    return renderToString(
+      <ExactShares
+        members={goa.members}
+        amount={amount}
+        shares={shares}
+        onChange={noop}
+      />
     ).replaceAll("<!-- -->", "");
+  }
+
+  it("has a Share for each Member, named, blank for no Share", () => {
+    const html = shown("", {});
     expect(html).toContain("Exact Shares (₹), blank for no Share");
-    expect(html).not.toContain('type="checkbox"');
     for (const name of ["Asha", "Ravi", "Meera"]) {
       expect(html).toContain(`${name} <input`);
     }
     expect(html).toContain("Enter the Amount to see how much is unassigned.");
+  });
+
+  it("shows how much of the Amount the typed Shares leave unassigned", () => {
+    const html = shown("₹300", { [asha.id]: "100", [ravi.id]: "50" });
+    expect(html).toContain('value="100"');
+    expect(html).toContain("₹150.00 of the Amount is unassigned.");
   });
 });

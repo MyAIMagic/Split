@@ -79,10 +79,9 @@ export function ExactShares(props: {
  */
 export function useSplitMethod(
   members: readonly Member[],
-  amount: string,
-  initialKind: SplitMethodKind = "equal"
+  amount: string
 ): { entry: SplitEntry; reset: () => void; fields: ReactNode } {
-  const [kind, setKind] = useState(initialKind);
+  const [kind, setKind] = useState<SplitMethodKind>("equal");
   const [unchosen, setUnchosen] = useState<ReadonlySet<string>>(new Set());
   const [shares, setShares] = useState<Readonly<Record<string, string>>>({});
   const memberIds = members.map((member) => member.id);

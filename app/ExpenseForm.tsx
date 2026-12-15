@@ -1,19 +1,17 @@
 import { type FormEvent, useState } from "react";
 import type { ExpenseEntry, Member } from "~/modules/groups";
 import { PayerField, TextField } from "./ExpenseFields";
-import { type SplitMethodKind, useSplitMethod } from "./SplitMethodFields";
+import { useSplitMethod } from "./SplitMethodFields";
 
 /** Records an Equal or Exact Expense. */
 export function ExpenseForm(props: {
   members: readonly Member[];
   onSubmit: (expense: ExpenseEntry) => boolean;
-  /** The Split Method shown first; Equal unless given. */
-  kind?: SplitMethodKind;
 }) {
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [payerId, setPayerId] = useState("");
-  const splitMethod = useSplitMethod(props.members, amount, props.kind);
+  const splitMethod = useSplitMethod(props.members, amount);
   const payer = payerId || props.members[0]?.id || "";
 
   function submit(event: FormEvent) {
