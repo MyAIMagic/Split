@@ -193,6 +193,7 @@ describe("GroupScreen with Expenses", () => {
     const [goa] = goaTrip();
     if (!goa) throw new Error("no Group");
     const html = render(goa);
+    expect(html).toContain("<legend>Split Method</legend>");
     expect(html).toMatch(
       /type="radio" name="split-method" checked=""\/> Equal/
     );

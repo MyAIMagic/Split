@@ -25,8 +25,8 @@ export function SplitMethodChoice(props: {
     string,
   ][];
   return (
-    <p>
-      Split Method{" "}
+    <fieldset>
+      <legend>Split Method</legend>
       {choices.map(([kind, label]) => (
         <label key={kind}>
           <input
@@ -38,7 +38,7 @@ export function SplitMethodChoice(props: {
           {label}{" "}
         </label>
       ))}
-    </p>
+    </fieldset>
   );
 }
 
