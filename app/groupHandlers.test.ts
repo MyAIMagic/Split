@@ -99,4 +99,21 @@ describe("groupHandlers", () => {
     });
     expect(only(next.changes)[0]?.expenses).toHaveLength(1);
   });
+
+  it("renames the Group and a Member, removes a Member, then deletes the Group", () => {
+    const first = handlersFor(twoGroups());
+    first.handlers.onRenameGroup("Goa 2026");
+    first.handlers.onRenameMember("id-2", "Asha K");
+    first.handlers.onRemoveMember("id-3");
+    const [renamed, memberRenamed, removed] = first.changes;
+    expect(renamed?.ok && renamed.groups[0]?.name).toBe("Goa 2026");
+    expect(memberRenamed?.ok && memberRenamed.groups[0]?.members[0]).toEqual({
+      id: "id-2",
+      name: "Asha K",
+    });
+    expect(removed?.ok && removed.groups[0]?.members).toHaveLength(1);
+    const next = handlersFor(twoGroups());
+    expect(next.handlers.onDeleteGroup()).toBe(true);
+    expect(only(next.changes).map((group) => group.name)).toEqual(["Flat 4B"]);
+  });
 });

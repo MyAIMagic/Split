@@ -7,6 +7,7 @@ import {
   type Settlement,
   settlementsNewestFirst,
 } from "~/modules/groups";
+import { ConfirmDelete } from "./ConfirmDelete";
 import { MemberField, TextField } from "./FormFields";
 
 /**
@@ -47,7 +48,6 @@ function SettlementItem(props: {
   settlement: Settlement;
   onDelete: (settlementId: string) => boolean;
 }) {
-  const [confirming, setConfirming] = useState(false);
   const { settlement } = props;
   return (
     <li>
@@ -56,26 +56,10 @@ function SettlementItem(props: {
         memberName(props.group, settlement.toMemberId),
         settlement.amount
       )}{" "}
-      {confirming ? (
-        <>
-          Delete this Settlement?{" "}
-          <button
-            type="button"
-            onClick={() => {
-              if (props.onDelete(settlement.id)) setConfirming(false);
-            }}
-          >
-            Yes, delete
-          </button>{" "}
-          <button type="button" onClick={() => setConfirming(false)}>
-            Keep
-          </button>
-        </>
-      ) : (
-        <button type="button" onClick={() => setConfirming(true)}>
-          Delete
-        </button>
-      )}
+      <ConfirmDelete
+        question="Delete this Settlement?"
+        onDelete={() => props.onDelete(settlement.id)}
+      />
     </li>
   );
 }

@@ -1,9 +1,11 @@
 import type { Group } from "~/modules/groups";
+import { ConfirmDelete } from "./ConfirmDelete";
 import { ExpenseForm } from "./ExpenseForm";
 import { ExpensesAndBalances } from "./ExpensesAndBalances";
 import type { GroupHandlers } from "./groupHandlers";
-import { NameForm } from "./NameForm";
+import { Members } from "./Members";
 import { Refusal } from "./Refusal";
+import { RenameForm } from "./RenameForm";
 import { SettleUpPlan } from "./SettleUpPlan";
 import { Settlements } from "./Settlements";
 
@@ -19,21 +21,16 @@ export function GroupScreen(
       <button type="button" onClick={props.onBack}>
         All Groups
       </button>
-      <h2>{props.group.name}</h2>
-      <h3>Members</h3>
-      {props.group.members.length === 0 ? (
-        <p>No Members yet.</p>
-      ) : (
-        <ol>
-          {props.group.members.map((member) => (
-            <li key={member.id}>{member.name}</li>
-          ))}
-        </ol>
-      )}
-      <NameForm
-        label="Member name"
-        button="Add Member"
-        onSubmit={props.onAddMember}
+      <GroupName
+        name={props.group.name}
+        onRename={props.onRenameGroup}
+        onDelete={props.onDeleteGroup}
+      />
+      <Members
+        members={props.group.members}
+        onAdd={props.onAddMember}
+        onRename={props.onRenameMember}
+        onRemove={props.onRemoveMember}
       />
       {props.group.members.length > 0 && (
         <>
@@ -55,5 +52,29 @@ export function GroupScreen(
       )}
       <Refusal reason={props.refusal} />
     </section>
+  );
+}
+
+/** The Group's name, with Rename, and a Delete that asks to confirm first. */
+function GroupName(props: {
+  name: string;
+  onRename: (name: string) => boolean;
+  onDelete: () => boolean;
+}) {
+  return (
+    <>
+      <h2>{props.name}</h2>
+      <p>
+        <RenameForm
+          label="New Group name"
+          name={props.name}
+          onRename={props.onRename}
+        />{" "}
+        <ConfirmDelete
+          question={`Delete the Group "${props.name}" and everything recorded in it?`}
+          onDelete={props.onDelete}
+        />
+      </p>
+    </>
   );
 }

@@ -10,6 +10,12 @@ export { createGroup } from "./lib/create-group";
 export { expensesNewestFirst, spendingTotal } from "./lib/expense-list";
 export { describeTypedUnassigned, type TypedShare } from "./lib/exact-shares";
 export { findGroup, memberName } from "./lib/find-group";
+export { deleteGroup, renameGroup } from "./lib/group-changes";
+export {
+  type MemberInGroup,
+  removeMember,
+  renameMember,
+} from "./lib/member-changes";
 export {
   describeSettlement,
   type SuggestedSettlement,
