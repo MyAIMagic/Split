@@ -15,6 +15,8 @@ export type Groups = readonly Group[];
 /** The clock and ID maker the caller passes in. */
 export type Deps = { now: () => number; newId: () => string };
 
+/** A refusal, with a reason the UI can show. */
+export type Refusal = { ok: false; reason: string };
+
 /** The new Groups, or a refusal with a reason the UI can show. */
-export type GroupsChange =
-  { ok: true; groups: Groups } | { ok: false; reason: string };
+export type GroupsChange = { ok: true; groups: Groups } | Refusal;

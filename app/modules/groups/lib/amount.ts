@@ -1,9 +1,10 @@
+import type { Refusal } from "./types";
+
 /** An Amount: a whole number of paise. ₹1,250.50 is 125050 (ADR 0001). */
 export type Paise = number;
 
 /** The Amount typed, or a refusal with a reason the UI can show. */
-export type ParsedAmount =
-  { ok: true; amount: Paise } | { ok: false; reason: string };
+export type ParsedAmount = { ok: true; amount: Paise } | Refusal;
 
 // An optional minus sign before or after an optional ₹, rupee digits with
 // optional commas, and an optional decimal part.
