@@ -1,9 +1,11 @@
 import {
+  addExpense,
   addMember,
   createGroup,
   findGroup,
   type Group,
   type Groups,
+  type NewExpense,
 } from "../index";
 
 /** A fixed clock and an ID maker that counts up: id-1, id-2, ... */
@@ -47,4 +49,29 @@ export function groupIn(groups: Groups, groupId = "id-1"): Group {
   const group = findGroup(groups, groupId);
   if (!group) throw new Error(`no Group ${groupId}`);
   return group;
+}
+
+/** An Expense to record: anything left out is ₹100 by Asha among all three. */
+export type Recorded = Partial<NewExpense> & { at?: number };
+
+/** Goa trip with these Expenses added in order, each at its own time. */
+export function withExpenses(expenses: Recorded[], deps = fixedDeps()): Groups {
+  let groups = goaTrip(deps);
+  for (const [index, { at = index, ...expense }] of expenses.entries()) {
+    const change = addExpense(
+      groups,
+      {
+        groupId: "id-1",
+        description: `Expense ${index + 1}`,
+        amount: "100",
+        payerId: ASHA,
+        memberIds: [ASHA, RAVI, MEERA],
+        ...expense,
+      },
+      { now: () => at, newId: deps.newId }
+    );
+    if (!change.ok) throw new Error(change.reason);
+    groups = change.groups;
+  }
+  return groups;
 }

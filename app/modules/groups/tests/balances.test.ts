@@ -1,38 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { balancesOf, describeBalance } from "../index";
 import {
-  addExpense,
-  balancesOf,
-  describeBalance,
-  expensesNewestFirst,
-  type Groups,
-  type NewExpense,
-  spendingTotal,
-} from "../index";
-import { ASHA, fixedDeps, goaTrip, groupIn, MEERA, RAVI } from "./fixtures";
-
-type Recorded = Partial<NewExpense> & { at?: number };
-
-/** Goa trip with these Expenses added in order, each at its own time. */
-function withExpenses(expenses: Recorded[], deps = fixedDeps()): Groups {
-  let groups = goaTrip(deps);
-  for (const [index, { at = index, ...expense }] of expenses.entries()) {
-    const change = addExpense(
-      groups,
-      {
-        groupId: "id-1",
-        description: `Expense ${index + 1}`,
-        amount: "100",
-        payerId: ASHA,
-        memberIds: [ASHA, RAVI, MEERA],
-        ...expense,
-      },
-      { now: () => at, newId: deps.newId }
-    );
-    if (!change.ok) throw new Error(change.reason);
-    groups = change.groups;
-  }
-  return groups;
-}
+  ASHA,
+  goaTrip,
+  groupIn,
+  MEERA,
+  RAVI,
+  type Recorded,
+  withExpenses,
+} from "./fixtures";
 
 function balances(expenses: Recorded[]): number[] {
   return balancesOf(groupIn(withExpenses(expenses))).map((each) => each.amount);
@@ -95,49 +71,5 @@ describe("describeBalance", () => {
     ["Asha", 12500050, "Asha is owed ₹1,25,000.50"],
   ])("labels %s's Balance of %d as %j", (name, amount, words) => {
     expect(describeBalance(name, amount)).toBe(words);
-  });
-});
-
-describe("spendingTotal", () => {
-  it("is zero with no Expenses", () => {
-    expect(spendingTotal(groupIn(goaTrip()))).toBe(0);
-  });
-
-  it("adds up the Amounts of the Group's Expenses", () => {
-    const groups = withExpenses([{ amount: "100" }, { amount: "250.50" }]);
-    expect(spendingTotal(groupIn(groups))).toBe(35050);
-  });
-});
-
-describe("expensesNewestFirst", () => {
-  function descriptions(expenses: Recorded[]): string[] {
-    return expensesNewestFirst(groupIn(withExpenses(expenses))).map(
-      (expense) => expense.description
-    );
-  }
-
-  it("lists the Expenses newest first, by the time passed in", () => {
-    expect(
-      descriptions([
-        { description: "Taxi", at: 200 },
-        { description: "Dinner", at: 300 },
-        { description: "Hotel", at: 100 },
-      ])
-    ).toEqual(["Dinner", "Taxi", "Hotel"]);
-  });
-
-  it("lists the later-added first when two have the same time", () => {
-    expect(
-      descriptions([
-        { description: "Taxi", at: 100 },
-        { description: "Dinner", at: 100 },
-      ])
-    ).toEqual(["Dinner", "Taxi"]);
-  });
-
-  it("leaves the Group's Expenses in the order they were added", () => {
-    const group = groupIn(withExpenses([{ at: 1 }, { at: 2 }]));
-    expensesNewestFirst(group);
-    expect(group.expenses.map((each) => each.createdAt)).toEqual([1, 2]);
   });
 });

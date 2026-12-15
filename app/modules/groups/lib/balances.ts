@@ -1,6 +1,6 @@
 import { formatAmount, type Paise } from "./amount";
 import { sharesOf } from "./shares";
-import type { Balance, Expense, Group } from "./types";
+import type { Balance, Group } from "./types";
 
 /**
  * Every Member's Balance, in Member order: what they paid as Payer minus
@@ -27,16 +27,4 @@ export function describeBalance(name: string, amount: Paise): string {
   if (amount > 0) return `${name} is owed ${formatAmount(amount)}`;
   if (amount < 0) return `${name} owes ${formatAmount(-amount)}`;
   return `${name} is settled`;
-}
-
-/** What the Group spent: the sum of its Expenses' Amounts. */
-export function spendingTotal(group: Group): Paise {
-  return group.expenses.reduce((total, expense) => total + expense.amount, 0);
-}
-
-/** The Group's Expenses, newest first; the later-added first on a tie. */
-export function expensesNewestFirst(group: Group): Expense[] {
-  return [...group.expenses]
-    .reverse()
-    .sort((a, b) => b.createdAt - a.createdAt);
 }
