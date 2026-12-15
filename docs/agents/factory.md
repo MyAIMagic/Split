@@ -37,6 +37,20 @@ every factory PR ──agent:review──► agent-review.yml
 `ready-for-agent`, which the planning skills put on specs and tickets, starts
 nothing.
 
+## Your inbox
+
+Everything the factory is waiting on a person for carries `needs-a-human`:
+
+<https://github.com/Arun-OrbitronAI/Split/issues?q=is%3Aopen+label%3Aneeds-a-human>
+
+| Item           | Put there by | Needs from you                                                                                                                                                      |
+| -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| an issue       | explore      | a decision. Its findings comment says what to decide. Answer on the issue, then add `agent:implement` to build it (`agent:implement-spec` for a spec), or close it. |
+| a pull request | review       | a review and a merge. The verdict's `## Merge` section says why it could not merge itself. Merging closes its ticket and moves the spec chain along.                |
+
+Take `needs-a-human` off an issue once you have decided. A pull request leaves
+the inbox when it merges or closes.
+
 ## The intake rule
 
 When an issue is opened, `agent-intake.yml` adds `agent:explore` if both are
@@ -84,16 +98,16 @@ Create the first five labels once, by hand: a workflow cannot create the
 label that starts it, and nothing creates `hold`. The workflows create the
 other labels the first time they need them.
 
-| Label                  | Created by | Put on by                         | Does                                        |
-| ---------------------- | ---------- | --------------------------------- | ------------------------------------------- |
-| `agent:explore`        | a person   | intake, or a person               | starts explore                              |
-| `agent:implement`      | a person   | explore (easy call), or a person  | starts implement                            |
-| `agent:review`         | a person   | implement, the chain, or a person | starts review                               |
-| `agent:implement-spec` | a person   | a person, on a spec               | approves the spec; starts the chain         |
-| `hold`                 | a person   | a person, on a ticket             | the chain skips the ticket                  |
-| `agent:in-progress`    | workflow   | workflow                          | marks a ticket or PR an agent is working on |
-| `agent:blocked`        | workflow   | workflow, when a run fails        | parks it; its comment says how to retry     |
-| `needs-a-human`        | workflow   | explore                           | explore stopped here                        |
+| Label                  | Created by | Put on by                         | Does                                              |
+| ---------------------- | ---------- | --------------------------------- | ------------------------------------------------- |
+| `agent:explore`        | a person   | intake, or a person               | starts explore                                    |
+| `agent:implement`      | a person   | explore (easy call), or a person  | starts implement                                  |
+| `agent:review`         | a person   | implement, the chain, or a person | starts review                                     |
+| `agent:implement-spec` | a person   | a person, on a spec               | approves the spec; starts the chain               |
+| `hold`                 | a person   | a person, on a ticket             | the chain skips the ticket                        |
+| `agent:in-progress`    | workflow   | workflow                          | marks a ticket or PR an agent is working on       |
+| `agent:blocked`        | workflow   | workflow, when a run fails        | parks it; its comment says how to retry           |
+| `needs-a-human`        | workflow   | explore, or review                | waits for a person: see [Your inbox](#your-inbox) |
 
 ## Secrets and variables
 
@@ -122,7 +136,8 @@ Off by default. After the verdict, `agent-review.yml` runs
   in `.github/`, `.claude/` or `.agents/`;
 - a ruleset on `main` requires status checks, so `--auto` waits for CI.
 
-Otherwise the verdict's `## Merge` section says a human must merge, and why.
+Otherwise the verdict's `## Merge` section says a human must merge, and why,
+and the pull request gets `needs-a-human`.
 
 Auto-merge also needs **Allow auto-merge** on in the repository settings, and
 a ruleset on `main` that requires `check` and `pr-body`.
