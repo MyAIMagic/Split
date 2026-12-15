@@ -31,3 +31,19 @@ built, what you deliberately left out. In its Evidence section, reference each
 screenshot by its absolute path, e.g. `![after](/tmp/evidence/after.png)`. The
 workflow uploads them with `--attach` and adds the agent run cost, so write no
 `<to be added>` or `<!-- screenshot: … -->` placeholder.
+
+End the body with the `pr` skill's Merge Danger section:
+
+```markdown
+## Merge Danger
+
+**Door:** one-way | two-way
+
+**Blast Radius:** <one word>
+```
+
+Judge the door against `docs/agents/merge-policy.md`: how money is stored or
+rounded, currency support, the format of saved data, and anything in
+`.github/`, `.claude/` or `.agents/` are one-way. Write exactly one of the two
+words. When you are not sure, write one-way. The workflow writes one-way for
+you if the `**Door:**` line is missing.

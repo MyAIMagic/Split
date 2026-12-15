@@ -478,6 +478,13 @@ jobs:
           # The cost is the workflow's to write, from the run itself. Any
           # cost line the agent wrote, placeholder or guess, comes out.
           sed -i '/Agent run cost/d' /tmp/pr-body.md
+          # Every factory PR states its Merge Danger. A builder that left
+          # out its door gets one-way: a human decides. The body is only
+          # searched as text, never run.
+          if ! grep -qF '**Door:**' /tmp/pr-body.md; then
+            printf '\n## Merge Danger\n\n**Door:** one-way (the builder did not say, so a human decides)\n' \
+              >> /tmp/pr-body.md
+          fi
           {
             echo ""
             echo "---"
