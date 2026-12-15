@@ -3,20 +3,27 @@ import {
   describeTypedUnassigned,
   type Member,
   type SplitEntry,
+  type SplitMethod,
 } from "~/modules/groups";
 import { ChosenMembers } from "./ExpenseFields";
 
-export type SplitMethodKind = "equal" | "exact";
+type SplitMethodKind = SplitMethod["kind"];
+
+/** Each Split Method's name, in the order the form offers them. */
+export const SPLIT_METHOD_NAMES: Readonly<Record<SplitMethodKind, string>> = {
+  equal: "Equal",
+  exact: "Exact",
+};
 
 /** Chooses the Split Method of an Expense. */
 export function SplitMethodChoice(props: {
   kind: SplitMethodKind;
   onChange: (kind: SplitMethodKind) => void;
 }) {
-  const choices = [
-    ["equal", "Equal"],
-    ["exact", "Exact"],
-  ] as const;
+  const choices = Object.entries(SPLIT_METHOD_NAMES) as [
+    SplitMethodKind,
+    string,
+  ][];
   return (
     <p>
       Split Method{" "}
