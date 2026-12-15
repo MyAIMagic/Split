@@ -4,9 +4,13 @@ import {
   addMember,
   createGroup,
   type Deps,
+  deleteExpense,
+  editExpense,
   findGroup,
+  type Groups,
   type GroupsChange,
 } from "~/modules/groups";
+import type { ExpenseChanges } from "./GroupExpenses";
 import { GroupList } from "./GroupList";
 import { GroupScreen } from "./GroupScreen";
 import { Refusal } from "./Refusal";
@@ -51,11 +55,7 @@ export function App(props: { store?: SavedDataStore }) {
               addMember(groups, { groupId: shownGroup.id, name }, deps)
             )
           }
-          onAddExpense={(expense) =>
-            applyChange(
-              addExpense(groups, { ...expense, groupId: shownGroup.id }, deps)
-            )
-          }
+          {...expenseChanges(groups, shownGroup.id, applyChange)}
           onBack={() => openGroup(null)}
         />
       ) : (
@@ -68,4 +68,20 @@ export function App(props: { store?: SavedDataStore }) {
       )}
     </main>
   );
+}
+
+/** Add, edit and delete the Expenses of one Group, applying each change. */
+function expenseChanges(
+  groups: Groups,
+  groupId: string,
+  applyChange: (change: GroupsChange) => boolean
+): ExpenseChanges {
+  return {
+    onAddExpense: (expense) =>
+      applyChange(addExpense(groups, { ...expense, groupId }, deps)),
+    onEditExpense: (expenseId, expense) =>
+      applyChange(editExpense(groups, { ...expense, groupId, expenseId })),
+    onDeleteExpense: (expenseId) =>
+      applyChange(deleteExpense(groups, { groupId, expenseId })),
+  };
 }

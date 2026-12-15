@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   balancesOf,
   describeBalance,
@@ -9,8 +10,16 @@ import {
 } from "~/modules/groups";
 import { SPLIT_METHOD_NAMES } from "./SplitMethodFields";
 
-/** The Group's Expenses newest first, its spending total and its Balances. */
-export function ExpensesAndBalances(props: { group: Group }) {
+/**
+ * The Group's Expenses newest first, its spending total and its Balances.
+ * The open Expense shows `details` under it.
+ */
+export function ExpensesAndBalances(props: {
+  group: Group;
+  openExpenseId: string | null;
+  onOpen: (expenseId: string | null) => void;
+  details: ReactNode;
+}) {
   const expenses = expensesNewestFirst(props.group);
   return (
     <>
@@ -23,7 +32,19 @@ export function ExpensesAndBalances(props: { group: Group }) {
             <li key={expense.id}>
               {expense.description}: {formatAmount(expense.amount)}, Payer{" "}
               {memberName(props.group, expense.payerId)}, Split Method{" "}
-              {SPLIT_METHOD_NAMES[expense.splitMethod.kind]}
+              {SPLIT_METHOD_NAMES[expense.splitMethod.kind]}{" "}
+              {expense.id === props.openExpenseId ? (
+                <>
+                  <button type="button" onClick={() => props.onOpen(null)}>
+                    Close
+                  </button>
+                  {props.details}
+                </>
+              ) : (
+                <button type="button" onClick={() => props.onOpen(expense.id)}>
+                  Open
+                </button>
+              )}
             </li>
           ))}
         </ul>

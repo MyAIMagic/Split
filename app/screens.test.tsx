@@ -70,6 +70,8 @@ describe("GroupScreen", () => {
         group={goa}
         onAddExpense={noop}
         onAddMember={noop}
+        onEditExpense={noop}
+        onDeleteExpense={noop}
         onBack={noop}
         refusal={null}
       />
@@ -118,6 +120,8 @@ describe("GroupScreen with Expenses", () => {
         group={group}
         onAddExpense={noop}
         onAddMember={noop}
+        onEditExpense={noop}
+        onDeleteExpense={noop}
         onBack={noop}
         refusal={null}
       />

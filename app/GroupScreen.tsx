@@ -1,17 +1,16 @@
-import type { ExpenseEntry, Group } from "~/modules/groups";
-import { ExpenseForm } from "./ExpenseForm";
-import { ExpensesAndBalances } from "./ExpensesAndBalances";
+import type { Group } from "~/modules/groups";
+import { type ExpenseChanges, GroupExpenses } from "./GroupExpenses";
 import { NameForm } from "./NameForm";
 import { Refusal } from "./Refusal";
-import { SettleUpPlan } from "./SettleUpPlan";
 
-export function GroupScreen(props: {
-  group: Group;
-  refusal: string | null;
-  onAddMember: (name: string) => boolean;
-  onAddExpense: (expense: ExpenseEntry) => boolean;
-  onBack: () => void;
-}) {
+export function GroupScreen(
+  props: {
+    group: Group;
+    refusal: string | null;
+    onAddMember: (name: string) => boolean;
+    onBack: () => void;
+  } & ExpenseChanges
+) {
   return (
     <section>
       <button type="button" onClick={props.onBack}>
@@ -34,14 +33,12 @@ export function GroupScreen(props: {
         onSubmit={props.onAddMember}
       />
       {props.group.members.length > 0 && (
-        <>
-          <ExpensesAndBalances group={props.group} />
-          <SettleUpPlan group={props.group} />
-          <ExpenseForm
-            members={props.group.members}
-            onSubmit={props.onAddExpense}
-          />
-        </>
+        <GroupExpenses
+          group={props.group}
+          onAddExpense={props.onAddExpense}
+          onEditExpense={props.onEditExpense}
+          onDeleteExpense={props.onDeleteExpense}
+        />
       )}
       <Refusal reason={props.refusal} />
     </section>

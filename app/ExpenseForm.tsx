@@ -3,15 +3,24 @@ import type { ExpenseEntry, Member } from "~/modules/groups";
 import { PayerField, TextField } from "./ExpenseFields";
 import { useSplitMethod } from "./SplitMethodFields";
 
-/** Records an Equal or Exact Expense. */
+/**
+ * Records an Equal or Exact Expense or, given what was `entered` for one,
+ * edits it starting from exactly that.
+ */
 export function ExpenseForm(props: {
   members: readonly Member[];
+  entered?: ExpenseEntry;
+  heading: string;
+  button: string;
   onSubmit: (expense: ExpenseEntry) => boolean;
+  onCancel?: () => void;
 }) {
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [payerId, setPayerId] = useState("");
-  const splitMethod = useSplitMethod(props.members, amount);
+  const [description, setDescription] = useState(
+    props.entered?.description ?? ""
+  );
+  const [amount, setAmount] = useState(props.entered?.amount ?? "");
+  const [payerId, setPayerId] = useState(props.entered?.payerId ?? "");
+  const splitMethod = useSplitMethod(props.members, amount, props.entered);
   const payer = payerId || props.members[0]?.id || "";
 
   function submit(event: FormEvent) {
@@ -26,7 +35,7 @@ export function ExpenseForm(props: {
 
   return (
     <form onSubmit={submit}>
-      <h4>Record an Expense</h4>
+      <h4>{props.heading}</h4>
       <p>
         <TextField
           label="Description"
@@ -41,7 +50,24 @@ export function ExpenseForm(props: {
         />
       </p>
       {splitMethod.fields}
-      <button type="submit">Record Expense</button>
+      <FormButtons button={props.button} onCancel={props.onCancel} />
     </form>
+  );
+}
+
+/** The submit button and, when editing, a Cancel button. */
+function FormButtons(props: { button: string; onCancel?: () => void }) {
+  return (
+    <>
+      <button type="submit">{props.button}</button>
+      {props.onCancel && (
+        <>
+          {" "}
+          <button type="button" onClick={props.onCancel}>
+            Cancel
+          </button>
+        </>
+      )}
+    </>
   );
 }
