@@ -12,7 +12,13 @@ export function createGroup(
     ok: true,
     groups: [
       ...groups,
-      { id: deps.newId(), name: trimmed, createdAt: deps.now(), members: [] },
+      {
+        id: deps.newId(),
+        name: trimmed,
+        createdAt: deps.now(),
+        members: [],
+        expenses: [],
+      },
     ],
   };
 }

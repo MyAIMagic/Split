@@ -1,6 +1,12 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { addMember, createGroup, type Groups } from "~/modules/groups";
+import {
+  addExpense,
+  addMember,
+  createGroup,
+  type Group,
+  type Groups,
+} from "~/modules/groups";
 import { GroupList } from "./GroupList";
 import { GroupScreen } from "./GroupScreen";
 
@@ -61,6 +67,7 @@ describe("GroupScreen", () => {
     const html = renderToString(
       <GroupScreen
         group={goa}
+        onAddExpense={noop}
         onAddMember={noop}
         onBack={noop}
         refusal={null}
@@ -69,5 +76,77 @@ describe("GroupScreen", () => {
     expect(html).toContain("Goa trip");
     expect(html.indexOf("Asha")).toBeLessThan(html.indexOf("Ravi"));
     expect(html.indexOf("Ravi")).toBeLessThan(html.indexOf("Meera"));
+  });
+});
+
+describe("GroupScreen with Expenses", () => {
+  function withDinner(): Groups {
+    const groups = goaTrip();
+    const [asha, ravi, meera] = groups[0]?.members ?? [];
+    if (!asha || !ravi || !meera) throw new Error("no Members");
+    const taxi = addExpense(
+      groups,
+      {
+        groupId: "id-1",
+        description: "Taxi",
+        amount: "₹400",
+        payerId: ravi.id,
+        memberIds: [ravi.id, meera.id],
+      },
+      { now: () => 1000, newId: () => "expense-0" }
+    );
+    if (!taxi.ok) throw new Error(taxi.reason);
+    const dinner = addExpense(
+      taxi.groups,
+      {
+        groupId: "id-1",
+        description: "Dinner",
+        amount: "₹900",
+        payerId: asha.id,
+        memberIds: [asha.id, ravi.id, meera.id],
+      },
+      { now: () => 2000, newId: () => "expense-1" }
+    );
+    if (!dinner.ok) throw new Error(dinner.reason);
+    return dinner.groups;
+  }
+
+  function render(group: Group): string {
+    return renderToString(
+      <GroupScreen
+        group={group}
+        onAddExpense={noop}
+        onAddMember={noop}
+        onBack={noop}
+        refusal={null}
+      />
+    ).replaceAll("<!-- -->", "");
+  }
+
+  it("shows the Balances in words", () => {
+    const [goa] = withDinner();
+    if (!goa) throw new Error("no Group");
+    const html = render(goa);
+    expect(html).toContain("Asha is owed ₹600.00");
+    expect(html).toContain("Ravi owes ₹100.00");
+    expect(html).toContain("Meera owes ₹500.00");
+  });
+
+  it("lists the Expenses newest first with the spending total", () => {
+    const [goa] = withDinner();
+    if (!goa) throw new Error("no Group");
+    const html = render(goa);
+    expect(html).toContain("Dinner: ₹900.00, Payer Asha, Split Method Equal");
+    expect(html.indexOf("Dinner")).toBeLessThan(html.indexOf("Taxi"));
+    expect(html).toContain("Spending total: ₹1,300.00");
+  });
+
+  it("chooses every Member for an Equal Expense by default", () => {
+    const [goa] = goaTrip();
+    if (!goa) throw new Error("no Group");
+    const html = render(goa);
+    expect(html.match(/type="checkbox" checked=""/g)).toHaveLength(3);
+    expect(html).toContain("Meera is settled");
+    expect(html).toContain("No Expenses yet.");
   });
 });

@@ -7,7 +7,15 @@ describe("createGroup", () => {
     const result = createGroup([], "Goa trip", fixedDeps());
     expect(result).toEqual({
       ok: true,
-      groups: [{ id: "id-1", name: "Goa trip", createdAt: 1000, members: [] }],
+      groups: [
+        {
+          id: "id-1",
+          name: "Goa trip",
+          createdAt: 1000,
+          members: [],
+          expenses: [],
+        },
+      ],
     });
   });
 

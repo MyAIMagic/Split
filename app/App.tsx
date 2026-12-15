@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  addExpense,
   addMember,
   createGroup,
   type Deps,
@@ -46,6 +47,11 @@ export function App() {
           onAddMember={(name) =>
             applyChange(
               addMember(groups, { groupId: shownGroup.id, name }, deps)
+            )
+          }
+          onAddExpense={(expense) =>
+            applyChange(
+              addExpense(groups, { ...expense, groupId: shownGroup.id }, deps)
             )
           }
           onBack={() => openGroup(null)}
