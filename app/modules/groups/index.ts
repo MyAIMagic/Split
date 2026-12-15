@@ -1,9 +1,15 @@
+export { addExpense, type NewExpense } from "./lib/add-expense";
 export {
-  addExpense,
+  deleteExpense,
+  type EditedExpense,
+  type ExpenseRef,
+  editExpense,
+} from "./lib/edit-expense";
+export {
   type ExpenseEntry,
-  type NewExpense,
+  entryOf,
   type SplitEntry,
-} from "./lib/add-expense";
+} from "./lib/expense-entry";
 export { addMember, type NewMember } from "./lib/add-member";
 export { balancesOf, describeBalance } from "./lib/balances";
 export { createGroup } from "./lib/create-group";

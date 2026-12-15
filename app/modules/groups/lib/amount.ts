@@ -60,3 +60,8 @@ function groupIndian(rupees: string): string {
   if (rest === "") return lastThree;
   return `${rest.replace(/\B(?=(\d{2})+$)/g, ",")},${lastThree}`;
 }
+
+/** Paise as rupees the way they are typed, without ₹ or commas: 125050 → 1250.50. */
+export function formatTypedAmount(amount: Paise): string {
+  return formatAmount(amount).replace("₹", "").replaceAll(",", "");
+}
