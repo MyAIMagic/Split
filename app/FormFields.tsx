@@ -53,7 +53,7 @@ export function ChosenMembers(props: {
   }
   return (
     <fieldset>
-      <legend>Split Method: Equal, among</legend>
+      <legend>Equal, among</legend>
       {props.members.map((member) => (
         <label key={member.id}>
           <input

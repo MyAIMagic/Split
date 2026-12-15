@@ -8,9 +8,15 @@ import type { Expense, Share } from "./types";
  * Shares that lost the most in rounding (ADR 0002). Every Equal Share loses
  * the same amount, so every one is a tie and the leftover goes to the Members
  * listed first on the Expense. The Shares add up exactly to the Amount.
+ *
+ * Exact: the Shares as entered, which add up exactly to the Amount.
  */
 export function sharesOf(expense: Expense): Share[] {
-  const { memberIds } = expense.splitMethod;
+  const { splitMethod } = expense;
+  if (splitMethod.kind === "exact") {
+    return splitMethod.shares.map((share) => ({ ...share }));
+  }
+  const { memberIds } = splitMethod;
   const each = Math.floor(expense.amount / memberIds.length);
   const leftover = expense.amount - each * memberIds.length;
   return memberIds.map((memberId, index) => ({

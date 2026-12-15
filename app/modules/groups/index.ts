@@ -1,8 +1,14 @@
-export { addExpense, type NewExpense } from "./lib/add-expense";
+export {
+  addExpense,
+  type ExpenseEntry,
+  type NewExpense,
+  type SplitEntry,
+} from "./lib/add-expense";
 export { addMember, type NewMember } from "./lib/add-member";
 export { balancesOf, describeBalance } from "./lib/balances";
 export { createGroup } from "./lib/create-group";
 export { expensesNewestFirst, spendingTotal } from "./lib/expense-list";
+export { describeTypedUnassigned, type TypedShare } from "./lib/exact-shares";
 export { findGroup, memberName } from "./lib/find-group";
 export {
   describeSettlement,
@@ -27,6 +33,8 @@ export type {
   GroupsChange,
   Member,
   Settlement,
+  Share,
+  SplitMethod,
 } from "./lib/types";
 export {
   formatAmount,

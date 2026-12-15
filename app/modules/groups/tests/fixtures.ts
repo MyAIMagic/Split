@@ -5,7 +5,7 @@ import {
   findGroup,
   type Group,
   type Groups,
-  type NewExpense,
+  type TypedShare,
 } from "../index";
 
 /** A fixed clock and an ID maker that counts up: id-1, id-2, ... */
@@ -51,23 +51,37 @@ export function groupIn(groups: Groups, groupId = "id-1"): Group {
   return group;
 }
 
-/** An Expense to record: anything left out is ₹100 by Asha among all three. */
-export type Recorded = Partial<NewExpense> & { at?: number };
+/**
+ * An Expense to record: anything left out is ₹100 by Asha, Equal among all
+ * three. Give `kind: "exact"` and `shares` for an Exact Expense.
+ */
+export type Recorded = Partial<{
+  groupId: string;
+  description: string;
+  amount: string;
+  payerId: string;
+}> &
+  (
+    | { memberIds?: readonly string[] }
+    | { kind: "exact"; shares: readonly TypedShare[] }
+  ) & { at?: number };
 
 /** Goa trip with these Expenses added in order, each at its own time. */
 export function withExpenses(expenses: Recorded[], deps = fixedDeps()): Groups {
   let groups = goaTrip(deps);
   for (const [index, { at = index, ...expense }] of expenses.entries()) {
+    const recorded = {
+      groupId: "id-1",
+      description: `Expense ${index + 1}`,
+      amount: "100",
+      payerId: ASHA,
+      ...expense,
+    };
     const change = addExpense(
       groups,
-      {
-        groupId: "id-1",
-        description: `Expense ${index + 1}`,
-        amount: "100",
-        payerId: ASHA,
-        memberIds: [ASHA, RAVI, MEERA],
-        ...expense,
-      },
+      "shares" in recorded
+        ? recorded
+        : { memberIds: [ASHA, RAVI, MEERA], ...recorded },
       { now: () => at, newId: deps.newId }
     );
     if (!change.ok) throw new Error(change.reason);
@@ -78,7 +92,7 @@ export function withExpenses(expenses: Recorded[], deps = fixedDeps()): Groups {
 
 /**
  * `count` Groups (each id-1) of one to eight Members "M", each with one to six
- * Expenses of random Amounts, Payers and Members. The same `seed` always gives
+ * Equal or Exact Expenses of random Amounts, Payers, Members and Shares. The same `seed` always gives
  * the same Groups.
  */
 export function randomGroups(seed: number, count: number): Group[] {
@@ -100,19 +114,45 @@ function randomGroup(next: (below: number) => number): Group {
   const members = groupIn(groups.groups).members.map((each) => each.id);
   for (let count = 1 + next(6); count > 0; count -= 1) {
     const chosen = members.filter(() => next(2) === 1);
+    const memberIds = chosen.length > 0 ? chosen : members;
+    const amount = 1 + next(1000000);
+    const typed = {
+      groupId: "id-1",
+      description: "Expense",
+      amount: rupees(amount),
+      payerId: members[next(members.length)] ?? "",
+    };
     const change = addExpense(
       groups.groups,
-      {
-        groupId: "id-1",
-        description: "Expense",
-        amount: ((1 + next(1000000)) / 100).toFixed(2),
-        payerId: members[next(members.length)] ?? "",
-        memberIds: chosen.length > 0 ? chosen : members,
-      },
+      next(2) === 1
+        ? { ...typed, memberIds }
+        : {
+            ...typed,
+            kind: "exact",
+            shares: randomShares(next, amount, memberIds),
+          },
       deps
     );
     if (!change.ok) throw new Error(change.reason);
     groups = change;
   }
   return groupIn(groups.groups);
+}
+
+function rupees(paise: number): string {
+  return (paise / 100).toFixed(2);
+}
+
+/** Random Exact Shares of `amount` paise for some of `memberIds`. */
+function randomShares(
+  next: (below: number) => number,
+  amount: number,
+  memberIds: readonly string[]
+): TypedShare[] {
+  let rest = amount;
+  return memberIds.map((memberId, index) => {
+    const share = index === memberIds.length - 1 ? rest : next(rest + 1);
+    rest -= share;
+    return { memberId, amount: share === 0 ? "" : rupees(share) };
+  });
 }

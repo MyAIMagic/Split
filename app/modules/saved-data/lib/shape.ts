@@ -4,6 +4,8 @@ import type {
   Groups,
   Member,
   Settlement,
+  Share,
+  SplitMethod,
 } from "~/modules/groups";
 
 /** Thrown when saved data does not have the expected shape. */
@@ -52,18 +54,35 @@ function member(value: unknown): Member {
   return { id: text(field(value, "id")), name: text(field(value, "name")) };
 }
 
+function share(value: unknown): Share {
+  return {
+    memberId: text(field(value, "memberId")),
+    amount: amount(field(value, "amount")),
+  };
+}
+
+/** Equal: the chosen Members. Exact: each Member's Share in paise. */
+function splitMethod(value: unknown): SplitMethod {
+  switch (field(value, "kind")) {
+    case "equal":
+      return {
+        kind: "equal",
+        memberIds: list(field(value, "memberIds"), text),
+      };
+    case "exact":
+      return { kind: "exact", shares: list(field(value, "shares"), share) };
+    default:
+      return fail();
+  }
+}
+
 function expense(value: unknown): Expense {
-  const splitMethod = field(value, "splitMethod");
-  if (field(splitMethod, "kind") !== "equal") fail();
   return {
     id: text(field(value, "id")),
     description: text(field(value, "description")),
     amount: amount(field(value, "amount")),
     payerId: text(field(value, "payerId")),
-    splitMethod: {
-      kind: "equal",
-      memberIds: list(field(splitMethod, "memberIds"), text),
-    },
+    splitMethod: splitMethod(field(value, "splitMethod")),
     createdAt: time(field(value, "createdAt")),
   };
 }

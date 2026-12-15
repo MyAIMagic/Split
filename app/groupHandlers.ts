@@ -3,9 +3,9 @@ import {
   addMember,
   type Deps,
   deleteSettlement,
+  type ExpenseEntry,
   type Groups,
   type GroupsChange,
-  type NewExpense,
   type NewSettlement,
   recordSettlement,
   recordSuggestedSettlement,
@@ -21,7 +21,7 @@ export const deps: Deps = {
 /** What the Group screen can change; each says whether the change was made. */
 export type GroupHandlers = {
   onAddMember: (name: string) => boolean;
-  onAddExpense: (expense: Omit<NewExpense, "groupId">) => boolean;
+  onAddExpense: (expense: ExpenseEntry) => boolean;
   onRecordSuggested: (suggested: SuggestedSettlement) => boolean;
   onRecordSettlement: (settlement: Omit<NewSettlement, "groupId">) => boolean;
   onDeleteSettlement: (settlementId: string) => boolean;

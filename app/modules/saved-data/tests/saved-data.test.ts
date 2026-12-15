@@ -20,6 +20,8 @@ const group: Path = ["groups", 0];
 const member = [...group, "members", 0];
 const expense = [...group, "expenses", 0];
 const splitMethod = [...expense, "splitMethod"];
+const exactSplitMethod = [...group, "expenses", 1, "splitMethod"];
+const exactShare = [...exactSplitMethod, "shares", 0];
 const settlement = [...group, "settlements", 0];
 
 const refusedAsUnreadable = { ok: false, reason: UNREADABLE };
@@ -39,9 +41,12 @@ describe("saveGroups", () => {
 });
 
 describe("loadGroups", () => {
-  it("gives back the same Groups, Members, Equal Expenses and Settlements", () => {
+  it("gives back the same Groups, Members, Equal and Exact Expenses and Settlements", () => {
     const groups = goaTrip();
-    expect(groups[0]?.expenses).toHaveLength(1);
+    expect(groups[0]?.expenses.map((each) => each.splitMethod.kind)).toEqual([
+      "equal",
+      "exact",
+    ]);
     expect(groups[0]?.settlements).toHaveLength(1);
     expect(loadGroups(saveGroups(groups))).toEqual({ ok: true, groups });
   });
@@ -56,7 +61,15 @@ describe("loadGroups", () => {
 
   it("keeps only the fields a Group has", () => {
     const saved = savedGoaTrip();
-    for (const path of [group, member, expense, splitMethod, settlement]) {
+    for (const path of [
+      group,
+      member,
+      expense,
+      splitMethod,
+      exactSplitMethod,
+      exactShare,
+      settlement,
+    ]) {
       setAt(saved, [...path, "extra"], "x");
     }
     expect(loadObject(saved)).toEqual({ ok: true, groups: goaTrip() });
@@ -124,6 +137,14 @@ describe("loadGroups", () => {
     ["an unknown Split Method", [...splitMethod, "kind"], "shares"],
     ["Equal with no chosen Members", [...splitMethod, "memberIds"], undefined],
     ["Equal with a number Member id", [...splitMethod, "memberIds", 0], 2],
+    ["Exact with no Shares", [...exactSplitMethod, "shares"], undefined],
+    ["Exact with Shares not a list", [...exactSplitMethod, "shares"], {}],
+    ["an Exact Share that is null", exactShare, null],
+    ["an Exact Share with no memberId", [...exactShare, "memberId"], undefined],
+    ["an Exact Share with a number memberId", [...exactShare, "memberId"], 2],
+    ["an Exact Share in rupees", [...exactShare, "amount"], 300.25],
+    ["an Exact Share of zero", [...exactShare, "amount"], 0],
+    ["an Exact Share with no Amount", [...exactShare, "amount"], undefined],
     ["a Group with no settlements", [...group, "settlements"], undefined],
     ["settlements that are not a list", [...group, "settlements"], {}],
     ["a Settlement that is null", settlement, null],
@@ -157,6 +178,23 @@ describe("version 1 to 2", () => {
   it("gives every version 1 Group no Settlements", () => {
     const groups = goaTrip().map((each) => ({ ...each, settlements: [] }));
     expect(loadObject(savedGoaTripVersion1())).toEqual({ ok: true, groups });
+  });
+
+  it("keeps a version 1 Exact Expense and its Shares as they were", () => {
+    const loaded = loadObject(savedGoaTripVersion1());
+    expect(loaded.ok && loaded.groups[0]?.expenses[1]?.splitMethod).toEqual({
+      kind: "exact",
+      shares: [
+        { memberId: "id-2", amount: 30025 },
+        { memberId: "id-4", amount: 19975 },
+      ],
+    });
+  });
+
+  it("refuses a version 1 Exact Share in rupees as unreadable", () => {
+    const saved = savedGoaTripVersion1();
+    setAt(saved, [...exactShare, "amount"], 300.25);
+    expect(loadObject(saved)).toEqual(refusedAsUnreadable);
   });
 
   it("drops anything a version 1 Group said about Settlements", () => {

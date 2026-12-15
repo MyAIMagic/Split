@@ -16,8 +16,12 @@ export type Group = {
 /**
  * How an Expense is divided, with what was entered for it (ADR 0003).
  * Equal: the chosen Members, in the order they are listed on the Expense.
+ * Exact: each Member's Share in paise, in the order they are listed; a
+ * Member with no Share is left out.
  */
-export type SplitMethod = { kind: "equal"; memberIds: readonly string[] };
+export type SplitMethod =
+  | { kind: "equal"; memberIds: readonly string[] }
+  | { kind: "exact"; shares: readonly Share[] };
 
 /**
  * One purchase recorded in a Group. It keeps its Split Method, never its
