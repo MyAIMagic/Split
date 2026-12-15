@@ -9,6 +9,15 @@ export {
   type SuggestedSettlement,
   settleUpPlan,
 } from "./lib/settle-up-plan";
+export {
+  deleteSettlement,
+  describeRecordedSettlement,
+  type NewSettlement,
+  recordSettlement,
+  recordSuggestedSettlement,
+  settlementsNewestFirst,
+  type SuggestedInGroup,
+} from "./lib/settlements";
 export { sharesOf } from "./lib/shares";
 export type {
   Deps,
@@ -17,6 +26,7 @@ export type {
   Groups,
   GroupsChange,
   Member,
+  Settlement,
 } from "./lib/types";
 export {
   formatAmount,

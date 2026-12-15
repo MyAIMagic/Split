@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import type { Member, NewExpense } from "~/modules/groups";
-import { ChosenMembers, PayerField, TextField } from "./ExpenseFields";
+import { ChosenMembers, MemberField, TextField } from "./ExpenseFields";
 
 /**
  * Records an Equal Expense. Every Member is chosen until unticked, including
@@ -38,9 +38,10 @@ export function ExpenseForm(props: {
           onChange={setDescription}
         />{" "}
         <TextField label="Amount (₹)" value={amount} onChange={setAmount} />{" "}
-        <PayerField
+        <MemberField
+          label="Payer"
           members={props.members}
-          payerId={payer}
+          memberId={payer}
           onChange={setPayerId}
         />
       </p>

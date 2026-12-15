@@ -3,12 +3,14 @@ import {
   addMember,
   createGroup,
   type Groups,
+  recordSettlement,
 } from "~/modules/groups";
 
 /**
  * "Goa trip" (id-1) with Asha (id-2), Ravi (id-3) and Meera (id-4) and a
  * ₹1,250.50 Equal Expense (id-5) paid by Asha among Asha and Ravi, and an
- * empty Group "Flat 4B" (id-6).
+ * empty Group "Flat 4B" (id-6), and a ₹100 Settlement (id-7) from Ravi to
+ * Asha in Goa trip.
  */
 export function goaTrip(): Groups {
   let count = 0;
@@ -33,12 +35,36 @@ export function goaTrip(): Groups {
   if (!change.ok) throw new Error(change.reason);
   change = createGroup(change.groups, "Flat 4B", deps);
   if (!change.ok) throw new Error(change.reason);
+  change = recordSettlement(
+    change.groups,
+    {
+      groupId: "id-1",
+      fromMemberId: "id-3",
+      toMemberId: "id-2",
+      amount: "100",
+    },
+    deps
+  );
+  if (!change.ok) throw new Error(change.reason);
   return change.groups;
 }
 
 /** The saved form of `goaTrip()`, as plain data to damage in a test. */
 export function savedGoaTrip(): Record<string, unknown> {
-  return JSON.parse(JSON.stringify({ version: 1, groups: goaTrip() }));
+  return JSON.parse(JSON.stringify({ version: 2, groups: goaTrip() }));
+}
+
+/**
+ * `goaTrip()` as version 1 saved it, before a Group had Settlements: its
+ * Groups have no `settlements` field.
+ */
+export function savedGoaTripVersion1(): Record<string, unknown> {
+  const groups = goaTrip().map((group) =>
+    Object.fromEntries(
+      Object.entries(group).filter(([key]) => key !== "settlements")
+    )
+  );
+  return JSON.parse(JSON.stringify({ version: 1, groups }));
 }
 
 /** A path into saved data: keys and list positions. */

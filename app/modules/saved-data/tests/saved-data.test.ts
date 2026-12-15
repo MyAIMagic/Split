@@ -7,13 +7,20 @@ import {
   UNREADABLE,
   type Upgrade,
 } from "../index";
-import { goaTrip, type Path, savedGoaTrip, setAt } from "./fixtures";
+import {
+  goaTrip,
+  type Path,
+  savedGoaTrip,
+  savedGoaTripVersion1,
+  setAt,
+} from "./fixtures";
 
 /** Where things are in `savedGoaTrip()`. */
 const group: Path = ["groups", 0];
 const member = [...group, "members", 0];
 const expense = [...group, "expenses", 0];
 const splitMethod = [...expense, "splitMethod"];
+const settlement = [...group, "settlements", 0];
 
 const refusedAsUnreadable = { ok: false, reason: UNREADABLE };
 
@@ -22,19 +29,20 @@ function loadObject(data: unknown) {
 }
 
 describe("saveGroups", () => {
-  it("saves the Groups under version 1", () => {
-    expect(currentVersion()).toBe(1);
+  it("saves the Groups under version 2", () => {
+    expect(currentVersion()).toBe(2);
     expect(JSON.parse(saveGroups(goaTrip()))).toEqual({
-      version: 1,
+      version: 2,
       groups: goaTrip(),
     });
   });
 });
 
 describe("loadGroups", () => {
-  it("gives back the same Groups, Members and Equal Expenses", () => {
+  it("gives back the same Groups, Members, Equal Expenses and Settlements", () => {
     const groups = goaTrip();
     expect(groups[0]?.expenses).toHaveLength(1);
+    expect(groups[0]?.settlements).toHaveLength(1);
     expect(loadGroups(saveGroups(groups))).toEqual({ ok: true, groups });
   });
 
@@ -48,7 +56,7 @@ describe("loadGroups", () => {
 
   it("keeps only the fields a Group has", () => {
     const saved = savedGoaTrip();
-    for (const path of [group, member, expense, splitMethod]) {
+    for (const path of [group, member, expense, splitMethod, settlement]) {
       setAt(saved, [...path, "extra"], "x");
     }
     expect(loadObject(saved)).toEqual({ ok: true, groups: goaTrip() });
@@ -63,7 +71,7 @@ describe("loadGroups", () => {
   });
 
   it("refuses a newer version", () => {
-    const saved = { ...savedGoaTrip(), version: 2 };
+    const saved = { ...savedGoaTrip(), version: 3 };
     expect(loadObject(saved)).toEqual({ ok: false, reason: NEWER_VERSION });
   });
 
@@ -116,6 +124,19 @@ describe("loadGroups", () => {
     ["an unknown Split Method", [...splitMethod, "kind"], "shares"],
     ["Equal with no chosen Members", [...splitMethod, "memberIds"], undefined],
     ["Equal with a number Member id", [...splitMethod, "memberIds", 0], 2],
+    ["a Group with no settlements", [...group, "settlements"], undefined],
+    ["settlements that are not a list", [...group, "settlements"], {}],
+    ["a Settlement that is null", settlement, null],
+    ["a Settlement with no id", [...settlement, "id"], undefined],
+    [
+      "a Settlement with no from-Member",
+      [...settlement, "fromMemberId"],
+      undefined,
+    ],
+    ["a Settlement with a number to-Member", [...settlement, "toMemberId"], 3],
+    ["a Settlement with a zero Amount", [...settlement, "amount"], 0],
+    ["a Settlement with an Amount in rupees", [...settlement, "amount"], 1.5],
+    ["a Settlement with no createdAt", [...settlement, "createdAt"], undefined],
   ];
 
   it.each(damaged)("refuses %s as unreadable", (_, path, value) => {
@@ -130,6 +151,35 @@ describe("loadGroups", () => {
     const loaded = loadObject(saved);
     expect(loaded.ok && loaded.groups[0]?.expenses[0]?.amount).toBe(1);
   });
+});
+
+describe("version 1 to 2", () => {
+  it("gives every version 1 Group no Settlements", () => {
+    const groups = goaTrip().map((each) => ({ ...each, settlements: [] }));
+    expect(loadObject(savedGoaTripVersion1())).toEqual({ ok: true, groups });
+  });
+
+  it("drops anything a version 1 Group said about Settlements", () => {
+    const saved = savedGoaTripVersion1();
+    setAt(saved, [...group, "settlements"], [{ id: "x" }]);
+    const loaded = loadObject(saved);
+    expect(loaded.ok && loaded.groups[0]?.settlements).toEqual([]);
+  });
+
+  it.each([
+    ["no groups", ["groups"], undefined],
+    ["groups that are not a list", ["groups"], {}],
+    ["a Group that is null", group, null],
+    ["a Group that is text", group, "Goa trip"],
+    ["a Group with no id", [...group, "id"], undefined],
+  ] as [string, Path, unknown][])(
+    "refuses version 1 data with %s as unreadable",
+    (_, path, value) => {
+      const saved = savedGoaTripVersion1();
+      setAt(saved, path, value);
+      expect(loadObject(saved)).toEqual(refusedAsUnreadable);
+    }
+  );
 });
 
 describe("upgrade steps", () => {
@@ -158,7 +208,7 @@ describe("upgrade steps", () => {
 
   it("runs every step, in order, on the oldest version", () => {
     const ran: string[] = [];
-    const loaded = loadGroups(saveGroups(goaTrip()), fakeSteps(ran));
+    const loaded = loadGroups(saveGroups(goaTrip(), []), fakeSteps(ran));
     expect(ran).toEqual(["1 to 2", "2 to 3"]);
     expect(loaded).toEqual({ ok: true, groups: goaTrip() });
   });
@@ -183,7 +233,7 @@ describe("upgrade steps", () => {
 
   it("refuses data a step can't upgrade", () => {
     const broken: Upgrade[] = [() => null];
-    expect(loadGroups(saveGroups(goaTrip()), broken)).toEqual(
+    expect(loadGroups(saveGroups(goaTrip(), []), broken)).toEqual(
       refusedAsUnreadable
     );
   });

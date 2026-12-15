@@ -1,4 +1,10 @@
-import type { Expense, Group, Groups, Member } from "~/modules/groups";
+import type {
+  Expense,
+  Group,
+  Groups,
+  Member,
+  Settlement,
+} from "~/modules/groups";
 
 /** Thrown when saved data does not have the expected shape. */
 export class WrongShape extends Error {}
@@ -62,6 +68,16 @@ function expense(value: unknown): Expense {
   };
 }
 
+function settlement(value: unknown): Settlement {
+  return {
+    id: text(field(value, "id")),
+    fromMemberId: text(field(value, "fromMemberId")),
+    toMemberId: text(field(value, "toMemberId")),
+    amount: amount(field(value, "amount")),
+    createdAt: time(field(value, "createdAt")),
+  };
+}
+
 function group(value: unknown): Group {
   return {
     id: text(field(value, "id")),
@@ -69,6 +85,7 @@ function group(value: unknown): Group {
     createdAt: time(field(value, "createdAt")),
     members: list(field(value, "members"), member),
     expenses: list(field(value, "expenses"), expense),
+    settlements: list(field(value, "settlements"), settlement),
   };
 }
 
