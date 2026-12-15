@@ -10,11 +10,9 @@ export type SuggestedSettlement = {
 };
 
 /**
- * The Settle-up Plan of a Group, worked out from its current Balances.
- * Repeatedly the Member who owes the most pays the Member who is owed the
- * most the smaller of the two amounts; ties go to the Member added first.
- * Each Settlement leaves at least one more Member Settled, so the plan has
- * at most Members − 1 Settlements. It is short, not always the shortest.
+ * The Settle-up Plan of a Group, worked out from its current Balances: the
+ * Member who owes the most pays the Member who is owed the most, until every
+ * Member is Settled. See docs/adr/0007.
  */
 export function settleUpPlan(group: Group): SuggestedSettlement[] {
   const left = balancesOf(group);
