@@ -69,6 +69,10 @@ function render(group: Group): string {
       onRecordSuggested={noop}
       onRecordSettlement={noop}
       onDeleteSettlement={noop}
+      onRenameGroup={noop}
+      onDeleteGroup={noop}
+      onRenameMember={noop}
+      onRemoveMember={noop}
       onBack={noop}
     />
   ).replaceAll("<!-- -->", "");

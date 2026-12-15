@@ -2,6 +2,7 @@ import {
   addExpense,
   addMember,
   type Deps,
+  deleteGroup,
   deleteSettlement,
   type ExpenseEntry,
   type Groups,
@@ -9,6 +10,9 @@ import {
   type NewSettlement,
   recordSettlement,
   recordSuggestedSettlement,
+  removeMember,
+  renameGroup,
+  renameMember,
   type SuggestedSettlement,
 } from "~/modules/groups";
 
@@ -20,6 +24,10 @@ export const deps: Deps = {
 
 /** What the Group screen can change; each says whether the change was made. */
 export type GroupHandlers = {
+  onRenameGroup: (name: string) => boolean;
+  onDeleteGroup: () => boolean;
+  onRenameMember: (memberId: string, name: string) => boolean;
+  onRemoveMember: (memberId: string) => boolean;
   onAddMember: (name: string) => boolean;
   onAddExpense: (expense: ExpenseEntry) => boolean;
   onRecordSuggested: (suggested: SuggestedSettlement) => boolean;
@@ -34,6 +42,12 @@ export function groupHandlers(
   apply: (change: GroupsChange) => boolean
 ): GroupHandlers {
   return {
+    onRenameGroup: (name) => apply(renameGroup(groups, groupId, name)),
+    onDeleteGroup: () => apply(deleteGroup(groups, groupId)),
+    onRenameMember: (memberId, name) =>
+      apply(renameMember(groups, { groupId, memberId }, name)),
+    onRemoveMember: (memberId) =>
+      apply(removeMember(groups, { groupId, memberId })),
     onAddMember: (name) => apply(addMember(groups, { groupId, name }, deps)),
     onAddExpense: (expense) =>
       apply(addExpense(groups, { ...expense, groupId }, deps)),
