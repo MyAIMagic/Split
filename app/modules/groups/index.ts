@@ -10,7 +10,14 @@ export {
   settleUpPlan,
 } from "./lib/settle-up-plan";
 export { sharesOf } from "./lib/shares";
-export type { Deps, Group, Groups, GroupsChange, Member } from "./lib/types";
+export type {
+  Deps,
+  Expense,
+  Group,
+  Groups,
+  GroupsChange,
+  Member,
+} from "./lib/types";
 export {
   formatAmount,
   type Paise,

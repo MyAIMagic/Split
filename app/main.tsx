@@ -7,6 +7,6 @@ if (!root) throw new Error("index.html has no #root element");
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <App store={window.localStorage} />
   </StrictMode>
 );

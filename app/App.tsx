@@ -5,17 +5,18 @@ import {
   createGroup,
   type Deps,
   findGroup,
-  type Groups,
   type GroupsChange,
 } from "~/modules/groups";
 import { GroupList } from "./GroupList";
 import { GroupScreen } from "./GroupScreen";
+import { Refusal } from "./Refusal";
+import { type SavedDataStore, useSavedGroups } from "./useSavedGroups";
 
 /** The real clock and ID maker. Only the app shell reads them. */
 const deps: Deps = { now: () => Date.now(), newId: () => crypto.randomUUID() };
 
-export function App() {
-  const [groups, setGroups] = useState<Groups>([]);
+export function App(props: { store?: SavedDataStore }) {
+  const { groups, changeGroups, loadRefusal } = useSavedGroups(props.store);
   const [openGroupId, setOpenGroupId] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
 
@@ -24,7 +25,7 @@ export function App() {
       setRefusal(change.reason);
       return false;
     }
-    setGroups(change.groups);
+    changeGroups(change.groups);
     setRefusal(null);
     return true;
   }
@@ -40,6 +41,7 @@ export function App() {
   return (
     <main>
       <h1>Split</h1>
+      <Refusal reason={loadRefusal} />
       {shownGroup ? (
         <GroupScreen
           group={shownGroup}
