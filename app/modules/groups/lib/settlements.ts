@@ -1,5 +1,5 @@
 import { formatAmount, type Paise, parseAmount } from "./amount";
-import { findGroup } from "./find-group";
+import { changeGroup, findGroup, memberIdsOf } from "./find-group";
 import type { SuggestedSettlement } from "./settle-up-plan";
 import type { Deps, Group, Groups, GroupsChange, Settlement } from "./types";
 
@@ -50,7 +50,7 @@ function record(
 ): GroupsChange {
   const group = findGroup(groups, settlement.groupId);
   if (!group) return { ok: false, reason: "That Group does not exist." };
-  const inGroup = new Set(group.members.map((member) => member.id));
+  const inGroup = memberIdsOf(group);
   if (
     !inGroup.has(settlement.fromMemberId) ||
     !inGroup.has(settlement.toMemberId)
@@ -76,11 +76,10 @@ function record(
   };
   return {
     ok: true,
-    groups: groups.map((each) =>
-      each === group
-        ? { ...each, settlements: [...each.settlements, added] }
-        : each
-    ),
+    groups: changeGroup(groups, group.id, (each) => ({
+      ...each,
+      settlements: [...each.settlements, added],
+    })),
   };
 }
 
@@ -98,9 +97,10 @@ export function deleteSettlement(
   }
   return {
     ok: true,
-    groups: groups.map((each) =>
-      each === group ? { ...each, settlements: kept } : each
-    ),
+    groups: changeGroup(groups, groupId, (each) => ({
+      ...each,
+      settlements: kept,
+    })),
   };
 }
 

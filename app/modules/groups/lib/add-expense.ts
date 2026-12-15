@@ -1,5 +1,5 @@
 import { parseAmount } from "./amount";
-import { findGroup } from "./find-group";
+import { changeGroup, findGroup, memberIdsOf } from "./find-group";
 import { trimText } from "./text";
 import type { Deps, Groups, GroupsChange } from "./types";
 
@@ -28,7 +28,7 @@ export function addExpense(
   }
   const parsed = parseAmount(expense.amount);
   if (!parsed.ok) return parsed;
-  const inGroup = new Set(group.members.map((member) => member.id));
+  const inGroup = memberIdsOf(group);
   if (!inGroup.has(expense.payerId)) {
     return { ok: false, reason: "The Payer must be a Member of the Group." };
   }
@@ -52,8 +52,9 @@ export function addExpense(
   };
   return {
     ok: true,
-    groups: groups.map((each) =>
-      each === group ? { ...each, expenses: [...each.expenses, added] } : each
-    ),
+    groups: changeGroup(groups, group.id, (each) => ({
+      ...each,
+      expenses: [...each.expenses, added],
+    })),
   };
 }
