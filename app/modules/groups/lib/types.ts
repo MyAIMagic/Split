@@ -1,3 +1,5 @@
+import type { Paise } from "./amount";
+
 /** One person in a Group. */
 export type Member = { id: string; name: string };
 
@@ -7,7 +9,33 @@ export type Group = {
   name: string;
   createdAt: number;
   members: readonly Member[];
+  expenses: readonly Expense[];
 };
+
+/**
+ * How an Expense is divided, with what was entered for it (ADR 0003).
+ * Equal: the chosen Members, in the order they are listed on the Expense.
+ */
+export type SplitMethod = { kind: "equal"; memberIds: readonly string[] };
+
+/**
+ * One purchase recorded in a Group. It keeps its Split Method, never its
+ * Shares: those are worked out by `sharesOf`.
+ */
+export type Expense = {
+  id: string;
+  description: string;
+  amount: Paise;
+  payerId: string;
+  splitMethod: SplitMethod;
+  createdAt: number;
+};
+
+/** The part of an Expense that one Member owes. */
+export type Share = { memberId: string; amount: Paise };
+
+/** What one Member has paid minus what they owe. */
+export type Balance = { memberId: string; amount: Paise };
 
 /** Every Group, in the order they were created. */
 export type Groups = readonly Group[];

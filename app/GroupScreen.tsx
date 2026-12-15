@@ -1,4 +1,6 @@
-import type { Group } from "~/modules/groups";
+import type { Group, NewExpense } from "~/modules/groups";
+import { ExpenseForm } from "./ExpenseForm";
+import { ExpensesAndBalances } from "./ExpensesAndBalances";
 import { NameForm } from "./NameForm";
 import { Refusal } from "./Refusal";
 
@@ -6,6 +8,7 @@ export function GroupScreen(props: {
   group: Group;
   refusal: string | null;
   onAddMember: (name: string) => boolean;
+  onAddExpense: (expense: Omit<NewExpense, "groupId">) => boolean;
   onBack: () => void;
 }) {
   return (
@@ -29,6 +32,15 @@ export function GroupScreen(props: {
         button="Add Member"
         onSubmit={props.onAddMember}
       />
+      {props.group.members.length > 0 && (
+        <>
+          <ExpensesAndBalances group={props.group} />
+          <ExpenseForm
+            members={props.group.members}
+            onSubmit={props.onAddExpense}
+          />
+        </>
+      )}
       <Refusal reason={props.refusal} />
     </section>
   );
