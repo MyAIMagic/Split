@@ -10,6 +10,7 @@ export type Group = {
   createdAt: number;
   members: readonly Member[];
   expenses: readonly Expense[];
+  settlements: readonly Settlement[];
 };
 
 /**
@@ -32,6 +33,18 @@ export type Expense = {
   amount: Paise;
   payerId: string;
   splitMethod: SplitMethod;
+  createdAt: number;
+};
+
+/**
+ * A recorded payment of an Amount from one Member to another in the same
+ * Group. It is not an Expense (ADR 0004).
+ */
+export type Settlement = {
+  id: string;
+  fromMemberId: string;
+  toMemberId: string;
+  amount: Paise;
   createdAt: number;
 };
 

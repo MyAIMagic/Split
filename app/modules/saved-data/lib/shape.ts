@@ -3,6 +3,7 @@ import type {
   Group,
   Groups,
   Member,
+  Settlement,
   Share,
   SplitMethod,
 } from "~/modules/groups";
@@ -86,6 +87,16 @@ function expense(value: unknown): Expense {
   };
 }
 
+function settlement(value: unknown): Settlement {
+  return {
+    id: text(field(value, "id")),
+    fromMemberId: text(field(value, "fromMemberId")),
+    toMemberId: text(field(value, "toMemberId")),
+    amount: amount(field(value, "amount")),
+    createdAt: time(field(value, "createdAt")),
+  };
+}
+
 function group(value: unknown): Group {
   return {
     id: text(field(value, "id")),
@@ -93,6 +104,7 @@ function group(value: unknown): Group {
     createdAt: time(field(value, "createdAt")),
     members: list(field(value, "members"), member),
     expenses: list(field(value, "expenses"), expense),
+    settlements: list(field(value, "settlements"), settlement),
   };
 }
 

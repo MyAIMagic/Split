@@ -18,6 +18,7 @@ export function createGroup(
         createdAt: deps.now(),
         members: [],
         expenses: [],
+        settlements: [],
       },
     ],
   };

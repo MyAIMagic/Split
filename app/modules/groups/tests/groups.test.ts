@@ -3,7 +3,7 @@ import { createGroup } from "../index";
 import { fixedDeps } from "./fixtures";
 
 describe("createGroup", () => {
-  it("adds a Group with the name, a new id and the time", () => {
+  it("adds a Group with the name, a new id, the time and nothing recorded", () => {
     const result = createGroup([], "Goa trip", fixedDeps());
     expect(result).toEqual({
       ok: true,
@@ -14,6 +14,7 @@ describe("createGroup", () => {
           createdAt: 1000,
           members: [],
           expenses: [],
+          settlements: [],
         },
       ],
     });

@@ -16,17 +16,18 @@ export function TextField(props: {
   );
 }
 
-/** Chooses the Payer from the Group's Members. */
-export function PayerField(props: {
+/** Chooses one of the Group's Members: the Payer, or a Settlement's. */
+export function MemberField(props: {
+  label: string;
   members: readonly Member[];
-  payerId: string;
-  onChange: (payerId: string) => void;
+  memberId: string;
+  onChange: (memberId: string) => void;
 }) {
   return (
     <label>
-      Payer{" "}
+      {props.label}{" "}
       <select
-        value={props.payerId}
+        value={props.memberId}
         onChange={(event) => props.onChange(event.target.value)}
       >
         {props.members.map((member) => (

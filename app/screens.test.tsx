@@ -27,6 +27,16 @@ function goaTrip(): Groups {
 
 const noop = () => true;
 
+/** Every GroupScreen handler, doing nothing. */
+const handlers = {
+  onAddExpense: noop,
+  onAddMember: noop,
+  onRecordSuggested: noop,
+  onRecordSettlement: noop,
+  onDeleteSettlement: noop,
+  onBack: noop,
+};
+
 describe("GroupList", () => {
   it("shows every Group", () => {
     const html = renderToString(
@@ -66,13 +76,7 @@ describe("GroupScreen", () => {
     const [goa] = goaTrip();
     if (!goa) throw new Error("no Group");
     const html = renderToString(
-      <GroupScreen
-        group={goa}
-        onAddExpense={noop}
-        onAddMember={noop}
-        onBack={noop}
-        refusal={null}
-      />
+      <GroupScreen group={goa} refusal={null} {...handlers} />
     );
     expect(html).toContain("Goa trip");
     expect(html.indexOf("Asha")).toBeLessThan(html.indexOf("Ravi"));
@@ -114,13 +118,7 @@ describe("GroupScreen with Expenses", () => {
 
   function render(group: Group): string {
     return renderToString(
-      <GroupScreen
-        group={group}
-        onAddExpense={noop}
-        onAddMember={noop}
-        onBack={noop}
-        refusal={null}
-      />
+      <GroupScreen group={group} refusal={null} {...handlers} />
     ).replaceAll("<!-- -->", "");
   }
 

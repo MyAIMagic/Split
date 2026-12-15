@@ -5,7 +5,7 @@ import {
   type SplitEntry,
   type SplitMethod,
 } from "~/modules/groups";
-import { ChosenMembers } from "./ExpenseFields";
+import { ChosenMembers } from "./FormFields";
 
 type SplitMethodKind = SplitMethod["kind"];
 
