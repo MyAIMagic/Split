@@ -273,9 +273,10 @@ jobs:
 
       - name: Decide whether this pull request may merge itself
         # Off by default. Auto-merge goes on only when every condition holds;
-        # otherwise the verdict says a human must merge, and why. This step
-        # runs nothing the agent or the PR wrote: it reads the verdict, the
-        # PR body and the list of changed files as text.
+        # otherwise the verdict says a human must merge, and why, and the PR
+        # gets `needs-a-human` so it shows in the inbox (docs/agents/factory.md).
+        # This step runs nothing the agent or the PR wrote: it reads the
+        # verdict, the PR body and the list of changed files as text.
         #
         # The conditions, from docs/agents/merge-policy.md:
         #   - the repo variable FACTORY_AUTO_MERGE is "true";
@@ -343,6 +344,13 @@ jobs:
               printf '\n## Merge\n\nA human must merge this pull request:\n\n'
               printf -- '- %s\n' "${reasons[@]}"
             } > /tmp/merge-note.md
+            # A fresh clone of this repository does not have the label yet.
+            # A failed label must not lose the decision: the verdict still
+            # says a human must merge.
+            gh label create "needs-a-human" --color D93F0B \
+              --description "The factory stopped here" || true
+            gh pr edit "$PR_NUMBER" --add-label "needs-a-human" \
+              || echo "::warning::Could not add needs-a-human to #$PR_NUMBER"
           fi
           cat /tmp/merge-note.md
 
