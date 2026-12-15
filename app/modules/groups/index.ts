@@ -4,6 +4,11 @@ export { balancesOf, describeBalance } from "./lib/balances";
 export { createGroup } from "./lib/create-group";
 export { expensesNewestFirst, spendingTotal } from "./lib/expense-list";
 export { findGroup } from "./lib/find-group";
+export {
+  describeSettlement,
+  type SuggestedSettlement,
+  settleUpPlan,
+} from "./lib/settle-up-plan";
 export { sharesOf } from "./lib/shares";
 export type { Deps, Group, Groups, GroupsChange, Member } from "./lib/types";
 export {
