@@ -1,6 +1,6 @@
 import { parseAmount } from "./amount";
 import { findGroup } from "./find-group";
-import { trimName } from "./name";
+import { trimText } from "./text";
 import type { Deps, Groups, GroupsChange } from "./types";
 
 /**
@@ -22,7 +22,7 @@ export function addExpense(
 ): GroupsChange {
   const group = findGroup(groups, expense.groupId);
   if (!group) return { ok: false, reason: "That Group does not exist." };
-  const description = trimName(expense.description);
+  const description = trimText(expense.description);
   if (description === null) {
     return { ok: false, reason: "An Expense needs a description." };
   }
