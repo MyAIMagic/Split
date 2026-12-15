@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   balancesOf,
   describeBalance,
+  type Expense,
   expensesNewestFirst,
   formatAmount,
   type Group,
@@ -17,7 +18,8 @@ import { SPLIT_METHOD_NAMES } from "./SplitMethodFields";
 export function ExpensesAndBalances(props: {
   group: Group;
   openExpenseId: string | null;
-  onOpen: (expenseId: string | null) => void;
+  onOpen: (expenseId: string) => void;
+  onClose: () => void;
   details: ReactNode;
 }) {
   const expenses = expensesNewestFirst(props.group);
@@ -29,23 +31,15 @@ export function ExpensesAndBalances(props: {
       ) : (
         <ul>
           {expenses.map((expense) => (
-            <li key={expense.id}>
-              {expense.description}: {formatAmount(expense.amount)}, Payer{" "}
-              {memberName(props.group, expense.payerId)}, Split Method{" "}
-              {SPLIT_METHOD_NAMES[expense.splitMethod.kind]}{" "}
-              {expense.id === props.openExpenseId ? (
-                <>
-                  <button type="button" onClick={() => props.onOpen(null)}>
-                    Close
-                  </button>
-                  {props.details}
-                </>
-              ) : (
-                <button type="button" onClick={() => props.onOpen(expense.id)}>
-                  Open
-                </button>
-              )}
-            </li>
+            <ExpenseItem
+              key={expense.id}
+              group={props.group}
+              expense={expense}
+              isOpen={expense.id === props.openExpenseId}
+              onOpen={() => props.onOpen(expense.id)}
+              onClose={props.onClose}
+              details={props.details}
+            />
           ))}
         </ul>
       )}
@@ -62,5 +56,36 @@ export function ExpensesAndBalances(props: {
         ))}
       </ul>
     </>
+  );
+}
+
+/** One Expense in the list, with `details` under it while it is open. */
+function ExpenseItem(props: {
+  group: Group;
+  expense: Expense;
+  isOpen: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  details: ReactNode;
+}) {
+  const { expense } = props;
+  return (
+    <li>
+      {expense.description}: {formatAmount(expense.amount)}, Payer{" "}
+      {memberName(props.group, expense.payerId)}, Split Method{" "}
+      {SPLIT_METHOD_NAMES[expense.splitMethod.kind]}{" "}
+      {props.isOpen ? (
+        <>
+          <button type="button" onClick={props.onClose}>
+            Close
+          </button>
+          {props.details}
+        </>
+      ) : (
+        <button type="button" onClick={props.onOpen}>
+          Open
+        </button>
+      )}
+    </li>
   );
 }

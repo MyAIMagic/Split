@@ -27,6 +27,7 @@ export function GroupExpenses(props: { group: Group } & ExpenseChanges) {
         group={props.group}
         openExpenseId={openExpenseId}
         onOpen={setOpenExpenseId}
+        onClose={() => setOpenExpenseId(null)}
         details={
           openExpense && (
             <ExpenseDetails
