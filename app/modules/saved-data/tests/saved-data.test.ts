@@ -138,11 +138,11 @@ describe("upgrade steps", () => {
     return [
       (older) => {
         ran.push("1 to 2");
-        return { version: 2, trips: older.groups };
+        return { version: 2, groupList: older.groups };
       },
       (older) => {
         ran.push("2 to 3");
-        return { version: 3, groups: older.trips };
+        return { version: 3, groups: older.groupList };
       },
     ];
   }
@@ -165,7 +165,7 @@ describe("upgrade steps", () => {
 
   it("runs only the steps after the saved version", () => {
     const ran: string[] = [];
-    const saved = JSON.stringify({ version: 2, trips: goaTrip() });
+    const saved = JSON.stringify({ version: 2, groupList: goaTrip() });
     const loaded = loadGroups(saved, fakeSteps(ran));
     expect(ran).toEqual(["2 to 3"]);
     expect(loaded).toEqual({ ok: true, groups: goaTrip() });
