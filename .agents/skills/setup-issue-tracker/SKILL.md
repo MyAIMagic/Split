@@ -1,10 +1,10 @@
 ---
-name: setup-matt-pocock-skills
+name: setup-issue-tracker
 description: Configure this repo's issue tracker for the engineering skills — record where issues live. Run once before first use of the other engineering skills.
 disable-model-invocation: true
 ---
 
-# Setup Matt Pocock's Skills
+# Setup Issue Tracker
 
 Record where issues live for this repo, so the engineering skills know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow.
 
