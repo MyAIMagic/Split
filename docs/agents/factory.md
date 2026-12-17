@@ -41,7 +41,7 @@ nothing.
 
 Everything the factory is waiting on a person for carries `needs-a-human`:
 
-<https://github.com/Arun-OrbitronAI/Split/issues?q=is%3Aopen+label%3Aneeds-a-human>
+<https://github.com/MyAIMagic/Split/issues?q=is%3Aopen+label%3Aneeds-a-human>
 
 | Item           | Put there by | Needs from you                                                                                                                                                      |
 | -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
