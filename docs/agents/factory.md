@@ -39,9 +39,10 @@ nothing.
 
 ## Your inbox
 
-Everything the factory is waiting on a person for carries `needs-a-human`:
-
-<https://github.com/MyAIMagic/Split/issues?q=is%3Aopen+label%3Aneeds-a-human>
+Everything the factory is waiting on a person for carries `needs-a-human`.
+List it with `gh issue list --label needs-a-human` and
+`gh pr list --label needs-a-human`, or filter this repository's Issues and
+Pull requests tabs by that label.
 
 | Item           | Put there by | Needs from you                                                                                                                                                      |
 | -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
